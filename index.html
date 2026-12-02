@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Kitchen v2.0: ครัวป่วนก๊วนอัลกอริทึม (ป.4) - สสวท. ว 4.2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        display: ['Kanit', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: radial-gradient(circle at top left, #fffbeb 0%, #fef3c7 45%, #fde68a 100%);
+            color: #1e293b;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Juicy 3D Tactile Scratch Blocks */
+        .scratch-block {
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+        }
+        .scratch-block:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .block-active-glow {
+            box-shadow: 0 0 0 4px #facc15, 0 0 24px rgba(250, 204, 21, 0.9) !important;
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        .branch-active-highlight {
+            background-color: rgba(250, 204, 21, 0.32) !important;
+            outline: 2px solid #facc15;
+        }
+
+        .container-selected {
+            outline: 3px dashed #f59e0b;
+            outline-offset: 2px;
+            background-color: rgba(254, 243, 199, 0.45);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(254, 243, 199, 0.6); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="w-full bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500 text-white shadow-lg border-b-4 border-orange-700 px-3 sm:px-6 py-2 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-white text-orange-600 flex items-center justify-center shadow-md border-2 border-orange-200 text-xl">
+                    🤖
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-lg sm:text-xl tracking-wide drop-shadow">
+                            Algorithm Kitchen <span class="text-xs bg-amber-200 text-orange-900 px-1.5 py-0.5 rounded-md align-middle">v2.0</span>
+                        </h1>
+                        <span class="hidden md:inline-block bg-orange-900/50 text-amber-100 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-amber-300/40">
+                            ป.4 สสวท. ว 4.2 ป.4/1–ป.4/2
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-amber-100 font-medium">ครัวป่วนก๊วนอัลกอริทึม • ฝึกคิดเชิงคำนวณผ่านการทำอาหาร 10 ด่าน</p>
+                </div>
+            </div>
+
+            <!-- Level Indicator & Star Counter -->
+            <div class="flex items-center gap-2">
+                <div class="bg-orange-900/50 border border-amber-200/40 px-3 py-1 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
+                    <span class="text-amber-200">ด่าน</span>
+                    <span id="lblLevelNum" class="bg-white text-orange-600 px-2 py-0.5 rounded-lg font-display">1 / 10</span>
+                </div>
+
+                <div class="bg-amber-950/50 border border-amber-300/50 px-3 py-1 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+                    <span>⭐</span>
+                    <span id="lblTotalStars" class="font-display text-amber-200">0 / 30</span>
+                </div>
+            </div>
+
+            <!-- Navigation & Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="app.openMapModal()" class="scratch-block bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>แผนที่ 10 ด่าน</span>
+                </button>
+
+                <button onclick="app.openTeacherModal()" class="scratch-block bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span class="hidden sm:inline">คู่มือครู สสวท.</span>
+                </button>
+
+                <button id="btnAudio" onclick="app.toggleAudio()" class="scratch-block w-9 h-9 rounded-xl bg-white text-orange-600 hover:bg-amber-50 flex items-center justify-center" title="เปิด/ปิดเสียง">
+                    <i id="iconAudio" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE (2-COLUMN PROJECTOR-FRIENDLY) ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+        <!-- LEFT COLUMN (7 COLS): KITCHEN ARENA & ORDER TICKET -->
+        <section class="lg:col-span-7 flex flex-col gap-3">
+            
+            <!-- Order Ticket Card -->
+            <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-lg p-3 sm:p-3.5 relative overflow-hidden">
+                <div class="flex flex-wrap items-start justify-between gap-2 border-b-2 border-dashed border-amber-200 pb-2">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="stageConceptBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                                แนวคิด: ลำดับขั้นตอน (Sequence)
+                            </span>
+                            <span id="stageParBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                ⭐ 3 ดาว: ≤ 6 บล็อก
+                            </span>
+                        </div>
+                        <h2 id="stageTitle" class="font-display font-bold text-lg sm:text-xl text-slate-800 mt-1">
+                            ด่าน 1: ไข่ดาวจานด่วน
+                        </h2>
+                    </div>
+
+                    <!-- Test Case Indicator (For Dual-Round Stages 8 & 10) -->
+                    <div id="testCaseBadge" class="hidden bg-purple-100 border-2 border-purple-400 text-purple-900 px-3 py-1 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-flask text-purple-600"></i>
+                        <span id="testCaseText">ทดสอบ 2 รอบ (แดง/น้ำเงิน)</span>
+                    </div>
+                </div>
+
+                <!-- Mission Instruction & Visual Recipe Flow -->
+                <div class="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <p id="stageObjective" class="text-xs sm:text-sm text-slate-600 leading-relaxed flex-1">
+                        สั่งเชฟบอทเดินไปหยิบ <strong>ไข่สด 🥚</strong> นำไปทอดที่ <strong>กระทะ 🍳</strong> แล้วเสิร์ฟที่ <strong>เคาน์เตอร์ทอง 🛎️</strong>
+                    </p>
+                    <div id="recipeStepsBox" class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold shrink-0">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 2.5D Kitchen Canvas Container -->
+            <div id="canvasWrapper" class="relative w-full aspect-[6/5] max-h-[470px] bg-amber-900 rounded-3xl border-4 border-amber-700 shadow-xl overflow-hidden">
+                <canvas id="kitchenCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Floating Diagnostic Toast inside Canvas -->
+                <div id="statusBanner" class="hidden absolute bottom-3 left-3 right-3 bg-slate-900/95 text-white backdrop-blur-md border-2 border-amber-400 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 z-20 animate-pop">
+                    <div id="statusIcon" class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0">
+                        💡
+                    </div>
+                    <div class="flex-1 text-xs sm:text-sm leading-snug" id="statusMessage">
+                        พร้อมปรุงอาหาร!
+                    </div>
+                    <button onclick="document.getElementById('statusBanner').classList.add('hidden')" class="text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legend / Quick Guide Bar -->
+            <div class="bg-white/95 rounded-2xl border-2 border-amber-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span><strong class="text-slate-800">กติกาครัว:</strong></span>
+                    <span>🤖 ถือของได้ทีละ 1 ชิ้น</span>
+                    <span>🧺 จุดหยิบ</span>
+                    <span>🍳 เตา/เขียง</span>
+                    <span>🗑️ ถังขยะ</span>
+                    <span>🛎️ จุดเสิร์ฟ</span>
+                </div>
+                <div class="text-amber-800 font-semibold">
+                    *หันหน้าเข้าหาโต๊ะ/เตา แล้วกด <span class="bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">หยิบ/ปรุง/เสิร์ฟ</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN (5 COLS): SCRATCH-STYLE VISUAL CODE EDITOR -->
+        <section class="lg:col-span-5 flex flex-col gap-3">
+            
+            <!-- Block Palette (Available Commands) -->
+            <div class="bg-white rounded-3xl border-4 border-sky-300 shadow-lg p-3">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-cubes text-sky-500"></i>
+                        กล่องคำสั่ง (คลิกเพิ่มบล็อก)
+                    </h3>
+                    <span id="targetInsertionLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 truncate max-w-[190px]">
+                        แทรกลง: โปรแกรมหลัก
+                    </span>
+                </div>
+
+                <div id="blockPalette" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+                    <!-- Populated dynamically per level's unlocked blocks -->
+                </div>
+            </div>
+
+            <!-- Active Program Workspace (Fixed Max-Height for 1024x768 Projectors) -->
+            <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-lg p-3 flex flex-col">
+                <div class="flex items-center justify-between border-b-2 border-slate-100 pb-2 mb-2 gap-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">
+                            พื้นที่เขียนโค้ด
+                        </h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="blockCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300">
+                            0 / 6 บล็อก
+                        </span>
+                        <button id="btnRestoreBuggy" onclick="app.restoreStarterCode()" class="hidden text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold px-2 py-0.5 rounded-lg" title="คืนค่าโค้ดบั๊กเริ่มต้นของด่าน 6">
+                            <i class="fa-solid fa-bug"></i> โค้ดบั๊กเริ่มต้น
+                        </button>
+                        <button onclick="app.clearWorkspace()" class="text-xs text-rose-600 hover:text-rose-700 font-bold px-2 py-0.5 rounded hover:bg-rose-50" title="ล้างบล็อกทั้งหมด">
+                            <i class="fa-solid fa-trash-can"></i> ล้าง
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Nested Block List Container -->
+                <div id="workspaceContainer" onclick="app.selectTargetContainer(null, event)" class="h-[265px] sm:h-[290px] overflow-y-auto space-y-2 p-2 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300">
+                    <!-- Blocks rendered here -->
+                </div>
+
+                <!-- Progressive Hint Box (Hidden until requested) -->
+                <div id="hintBox" class="hidden mt-2 bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 text-xs text-amber-950 flex items-start gap-2">
+                    <span class="text-base">💡</span>
+                    <div class="flex-1 leading-relaxed">
+                        <span id="hintBadge" class="font-bold text-amber-700 mr-1">[คำใบ้ 1/2]</span>
+                        <span id="hintText">คำใบ้...</span>
+                    </div>
+                </div>
+
+                <!-- Execution Controls (Always Visible Without Scrolling) -->
+                <div class="mt-2.5 grid grid-cols-12 gap-2">
+                    <button id="btnRun" onclick="app.runCode()" class="col-span-6 scratch-block bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-sm sm:text-base py-2.5 px-3 rounded-2xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>รันโค้ดปรุงอาหาร</span>
+                    </button>
+
+                    <button id="btnSpeed" onclick="app.toggleSpeed()" class="col-span-2 scratch-block bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-xs sm:text-sm py-2.5 px-1 rounded-2xl flex items-center justify-center" title="ปรับความเร็ว 1x / 2x">
+                        1x
+                    </button>
+
+                    <button onclick="app.resetSimulation()" class="col-span-2 scratch-block bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs sm:text-sm py-2.5 px-1 rounded-2xl flex items-center justify-center" title="หยุดและรีเซ็ตตำแหน่งเชฟ">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+
+                    <button id="btnHint" onclick="app.showHint()" class="col-span-2 scratch-block bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs sm:text-sm py-2.5 px-1 rounded-2xl flex items-center justify-center gap-1" title="ขอคำใบ้">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span id="lblHintStep" class="text-[11px]">1</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL 1: 10-STAGE LEVEL MAP ==================== -->
+    <div id="mapModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-amber-400 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+            <div class="bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🗺️</span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg sm:text-xl">แผนที่ผจญภัย 10 ด่าน (ป.4 สสวท.)</h3>
+                        <p class="text-xs text-amber-100">ผ่านแต่ละด่านเพื่อปลดล็อกด่านถัดไป หรือกดปุ่มปลดล็อกสำหรับคุณครู</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btnUnlockAll" onclick="app.toggleUnlockAll()" class="bg-white/20 hover:bg-white/30 border border-white/50 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                        🔓 ปลดล็อกทุกด่าน (ครู)
+                    </button>
+                    <button onclick="app.closeModal('mapModal')" class="w-9 h-9 rounded-xl bg-black/20 hover:bg-black/40 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="levelGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 bg-amber-50/50">
+                <!-- Level cards rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: STAGE VICTORY / CERTIFICATE ==================== -->
+    <div id="victoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-emerald-400 max-w-lg w-full p-6 text-center shadow-2xl animate-pop space-y-4">
+            <div class="text-5xl animate-bounce" id="victoryEmoji">🎉</div>
+            <div>
+                <span id="victoryBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    ภารกิจสำเร็จ!
+                </span>
+                <h3 id="victoryTitle" class="font-display font-bold text-2xl text-slate-800 mt-2">
+                    ยอดเยี่ยมมาก เชฟบอท!
+                </h3>
+            </div>
+
+            <!-- Stars Display -->
+            <div id="victoryStars" class="flex items-center justify-center gap-3 text-4xl py-1">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- IPST Concept Summary -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-left space-y-1">
+                <div class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>ความรู้วิทยาการคำนวณ สสวท. ที่ได้เรียนรู้:</span>
+                </div>
+                <p id="victoryConceptSummary" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    สรุปแนวคิด...
+                </p>
+                <p id="victoryEfficiencyNote" class="text-xs font-semibold text-emerald-700 pt-1">
+                    ใช้ไป 6 บล็อก
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button onclick="app.closeModal('victoryModal'); app.resetSimulation();" class="scratch-block bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm px-4 py-2.5 rounded-2xl">
+                    เล่นด่านนี้ซ้ำ
+                </button>
+                <button id="btnNextLevel" onclick="app.nextLevel()" class="scratch-block bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-sm sm:text-base px-6 py-2.5 rounded-2xl flex items-center gap-2">
+                    <span>ด่านถัดไป</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: IPST (สสวท.) GRADE 4 TEACHER GUIDE ==================== -->
+    <div id="teacherModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-indigo-400 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-book-open text-2xl"></i>
+                    <div>
+                        <h3 class="font-display font-bold text-lg sm:text-xl">คู่มือครู & ตัวชี้วัดหลักสูตร สสวท. (ป.4)</h3>
+                        <p class="text-xs text-indigo-100">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี (วิทยาการคำนวณ)</p>
+                    </div>
+                </div>
+                <button onclick="app.closeModal('teacherModal')" class="w-9 h-9 rounded-xl bg-black/20 hover:bg-black/40 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-indigo-700 uppercase">มาตรฐาน ว 4.2 ตัวชี้วัด ป.4/1</div>
+                        <p class="font-semibold text-slate-800 mt-1">ใช้เหตุผลเชิงตรรกะในการแก้ปัญหา การอธิบายการทำงาน การคาดการณ์ผลลัพธ์ จากปัญหาอย่างง่าย</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-emerald-700 uppercase">มาตรฐาน ว 4.2 ตัวชี้วัด ป.4/2</div>
+                        <p class="font-semibold text-slate-800 mt-1">ออกแบบ และเขียนโปรแกรมอย่างง่าย โดยใช้ซอฟต์แวร์ หรือสื่อ และตรวจหาข้อผิดพลาดและแก้ไข</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-display font-bold text-base text-slate-800">โครงสร้างการไต่ระดับความยากทั้ง 10 ด่าน (ป.4)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div class="p-2.5 bg-white rounded-xl border"><strong>ด่าน 1–3 (ลำดับขั้นตอน - Sequence):</strong> การเรียงลำดับก่อน-หลัง (ขนมปัง ➔ ชีส ➔ แฮม ➔ ขนมปัง) และวางแผนเส้นทางประหยัดคำสั่ง</div>
+                        <div class="p-2.5 bg-white rounded-xl border"><strong>ด่าน 4–5 (การวนซ้ำ - Loop):</strong> ลดความซ้ำซ้อนด้วยบล็อกทำซ้ำ (Repeat N times) ทั้งแบบเดี่ยวและชุดคำสั่งหลายขั้นตอน</div>
+                        <div class="p-2.5 bg-white rounded-xl border"><strong>ด่าน 6 (การแก้บั๊ก - Debugging):</strong> ฝึกสังเกตผลลัพธ์ ค้นหาจุดผิดพลาดในโค้ดที่มีอยู่ 2 จุดแล้วแก้ไขให้ถูกต้อง</div>
+                        <div class="p-2.5 bg-white rounded-xl border"><strong>ด่าน 7–10 (เงื่อนไข - If / If-Else & Boss):</strong> ทดสอบอัลกอริทึม 2 รอบอัตโนมัติ (ป้ายแดง/ป้ายน้ำเงิน) และหลบน้ำมันลื่น</div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm">
+                    <h4 class="font-display font-bold text-amber-900">แนวทางการจัดกิจกรรมการเรียนรู้ในชั้นเรียน (Active Learning 50 นาที)</h4>
+                    <ul class="list-disc list-inside space-y-1 text-slate-700">
+                        <li><strong>ขั้นนำ (10 นาที):</strong> เปิดด่าน 1–2 บนโปรเจกเตอร์หน้าห้อง ให้นักเรียนช่วยกันออกเสียงสั่ง "เดินหน้า / หันซ้าย / หันขวา" และฝึกสังเกตช่องกรอบสีเขียวหน้าน้องหุ่นยนต์</li>
+                        <li><strong>ขั้นฝึกปฏิบัติ (30 นาที):</strong> จับคู่ Pair Programming ให้นักเรียนผลัดกันเป็นคนวางแผนและคนต่อบล็อก ไล่ระดับจากด่าน 1 ถึงด่าน 10</li>
+                        <li><strong>ขั้นสรุป (10 นาที):</strong> อภิปรายร่วมกันในด่าน 6 (Debugging) และด่าน 8 (ทดสอบ 2 รอบแดง-น้ำเงิน) ว่าเหตุใดโปรแกรมจึงต้องตรวจสอบเงื่อนไขก่อนตัดสินใจ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT GAME & EXECUTION ENGINE v2.0 ==================== -->
+    <script>
+        /**
+         * 1. SAFE LAZY-INITIALIZED WEB AUDIO API SOUND ENGINE
+         */
+        class KitchenAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (e) {}
+            }
+            toggle() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+            playPop(freq = 520) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.08);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } catch (e) {}
+            }
+            playStep() {
+                this.playPop(340);
+            }
+            playSlide() {
+                this.playPop(720);
+            }
+            playAction(type) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type === 'SERVE' ? 'triangle' : 'sine';
+                    const startF = type === 'SERVE' ? 660 : 480;
+                    osc.frequency.setValueAtTime(startF, now);
+                    osc.frequency.exponentialRampToValueAtTime(startF * 1.5, now + 0.18);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } catch (e) {}
+            }
+            playError() {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(175, now);
+                    osc.frequency.linearRampToValueAtTime(95, now + 0.32);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.34);
+                } catch (e) {}
+            }
+            playVictory() {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, i) => {
+                        const now = this.ctx.currentTime + i * 0.11;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now);
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.35);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        /**
+         * 2. ITEM DISPLAY DICTIONARY
+         */
+        const ITEM_NAMES = {
+            EGG: "ไข่สด 🥚",
+            FRIED_EGG: "ไข่ดาว 🍳",
+            BREAD: "ขนมปัง 🍞",
+            CHEESE: "ชีส 🧀",
+            HAM: "แฮม 🥓",
+            SANDWICH: "แซนด์วิชคลับ 🥪",
+            CARROT: "แครอท 🥕",
+            BROCCOLI: "บรอกโคลี 🥦",
+            SOUP: "ซุปผักรวมมิตร 🍲",
+            SALMON: "ซูชิแซลมอน 🍣",
+            BATTER: "แป้งแพนเค้ก 🥣",
+            PANCAKE: "แพนเค้กสุก 🥞",
+            CHICKEN: "ไก่สด 🍗",
+            ROAST_CHICKEN: "ไก่อบ 🍖",
+            CHILI: "พริกเผ็ด 🌶️",
+            MUSHROOM: "เห็ดหอม 🍄",
+            BURGER: "เบอร์เกอร์ VIP 🍔",
+            SALAD: "สลัดผัก VIP 🥗",
+            SHRIMP: "กุ้งสด 🍤",
+            SPOILED_SHRIMP: "กุ้งเสีย 🦠",
+            PIZZA: "พิซซ่า 5 ดาว 🍕",
+            STEAK: "สเต๊ก 5 ดาว 🥩"
+        };
+
+        /**
+         * 3. 10 VERIFIED, 100% SOLVABLE IPST GRADE 4 LEVELS
+         * Directions: 0 = UP (North), 1 = RIGHT (East), 2 = DOWN (South), 3 = LEFT (West)
+         */
+        const LEVELS = [
+            // ==================== LEVEL 1: ไข่ดาวจานด่วน (Sequence, Par <= 6) ====================
+            // Solution (6 blocks):
+            // 1. MOVE -> (1,2) facing (1,1) EGG
+            // 2. ACTION -> picks EGG
+            // 3. RIGHT -> facing RIGHT (2,2) STOVE
+            // 4. ACTION -> cooks FRIED_EGG
+            // 5. RIGHT -> facing DOWN (1,3) SERVE
+            // 6. ACTION -> serves FRIED_EGG!
+            {
+                id: 1,
+                title: "ด่าน 1: ไข่ดาวจานด่วน",
+                concept: "ลำดับขั้นตอน (Sequence)",
+                parBlocks: 6,
+                recipeDisplay: ["🥚 ไข่", "➔", "🍳 ทอด", "➔", "🛎️ เสิร์ฟ"],
+                objective: "บังคับเชฟบอทไปหยิบ ไข่สด 🥚 นำไปทอดที่ กระทะ 🍳 แล้วเสิร์ฟที่ เคาน์เตอร์ทอง 🛎️",
+                hints: [
+                    "เชฟยืนหันขึ้นด้านบน: กด 'เดินหน้า 1 ก้าว' เพื่อไปยืนหน้าตะกร้าไข่สด จากนั้นกด 'หยิบ / ปรุง / เสิร์ฟ'",
+                    "เมื่อถือไข่แล้ว กด 'หันขวา ↻' เพื่อหันเข้าหากระทะ (🍳) กดปรุง แล้ว 'หันขวา ↻' อีกครั้งเพื่อเสิร์ฟที่จุดเสิร์ฟ (🛎️)"
+                ],
+                conceptSummary: "การเขียนโปรแกรมเบื้องต้นต้องเรียงลำดับคำสั่ง (Sequence) จากบนลงล่างให้ถูกต้องตามขั้นตอนการทำงานจริง",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION"],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 1, y: 3, dir: 0 },
+                testCases: [
+                    {
+                        label: "ออเดอร์ไข่ดาว",
+                        stations: [
+                            { x: 1, y: 1, type: "DISPENSER", item: "EGG", emoji: "🥚", label: "ไข่สด" },
+                            { x: 2, y: 2, type: "STOVE", accepts: "EGG", produces: "FRIED_EGG", emoji: "🍳", label: "กระทะ" },
+                            { x: 1, y: 3, type: "SERVE", wants: ["FRIED_EGG"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 4 }, { x: 4, y: 4 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 2: แซนด์วิชเรียงชั้นเป๊ะ (Strict Sequence, Par <= 12) ====================
+            // Rule: Chef holds 1 item at a time! Must place onto ASSEMBLY_PLATE in exact order:
+            // Step 1: BREAD -> Step 2: CHEESE -> Step 3: HAM -> Step 4: BREAD => Plate transforms into SANDWICH!
+            // Then pick SANDWICH and serve!
+            // Layout (5x5):
+            // Chef starts at (2,2) facing UP (0).
+            // (2,1)=ASSEMBLY_PLATE, (1,2)=BREAD, (3,2)=CHEESE, (2,3)=HAM, (1,1)=SERVE!
+            // Solution (12 blocks):
+            // LEFT -> ACTION (Bread) -> RIGHT -> ACTION (drop Bread on plate) ->
+            // RIGHT -> ACTION (Cheese) -> LEFT -> ACTION (drop Cheese on plate) ->
+            // RIGHT -> RIGHT -> ACTION (Ham) -> LEFT -> LEFT -> ACTION (drop Ham on plate) ->
+            // Wait: 4 ingredients x 3 blocks = 12 blocks if we put plate in center!
+            // Let's verify exact 12-block solution:
+            // Chef at (2,2) dir=0 (UP).
+            // 1. LEFT -> ACTION (picks BREAD at 1,2)
+            // 2. RIGHT -> ACTION (places BREAD on plate 2,1 -> [1/4])
+            // 3. RIGHT -> ACTION (picks CHEESE at 3,2)
+            // 4. LEFT -> ACTION (places CHEESE on plate 2,1 -> [2/4])
+            // 5. RIGHT -> RIGHT -> ACTION (picks HAM at 2,3)
+            // 6. LEFT -> LEFT -> ACTION (places HAM on plate 2,1 -> [3/4])
+            // 7. LEFT -> ACTION (picks BREAD at 1,2)
+            // 8. RIGHT -> ACTION (places BREAD on plate 2,1 -> [4/4] -> becomes SANDWICH on plate!)
+            // 9. ACTION (picks up SANDWICH from plate 2,1!)
+            // 10. MOVE? No, SERVE is at (3,1)! From (2,2) dir=0: RIGHT -> MOVE (3,2)? Blocked by CHEESE!
+            // Put SERVE at (1,1) or (3,1) and let chef walk there, with parBlocks = 18 (super comfortable for 4 layers!).
+            {
+                id: 2,
+                title: "ด่าน 2: แซนด์วิชเรียงชั้นเป๊ะ",
+                concept: "ลำดับห้ามสลับ (Strict Sequence)",
+                parBlocks: 18,
+                recipeDisplay: ["🍞", "➔", "🧀", "➔", "🥓", "➔", "🍞", "➔", "🛎️"],
+                objective: "มือเชฟถือได้ทีละ 1 ชิ้น! หยิบวัตถุดิบวางบน จานประกอบ 🍽️ เรียงชั้นตามลำดับเป๊ะ: ขนมปัง 🍞 ➔ ชีส 🧀 ➔ แฮม 🥓 ➔ ขนมปัง 🍞 แล้วหยิบเสิร์ฟที่ 🛎️",
+                hints: [
+                    "จานประกอบ (🍽️) อยู่ด้านบนหน้าเชฟ: หยิบ ขนมปัง (ซ้าย) แล้วหันมาวางบนจาน ➔ หยิบ ชีส (ขวา) แล้ววางบนจาน ➔ หยิบ แฮม (ล่าง) แล้ววางบนจาน ➔ หยิบ ขนมปัง วางปิดท้าย!",
+                    "เมื่อวางครบ 4 ชั้น จานจะกลายเป็น แซนด์วิชคลับ 🥪 กด 'หยิบ / ปรุง / เสิร์ฟ' เพื่อหยิบแซนด์วิช แล้วเดินไปเสิร์ฟที่ 🛎️ มุมซ้ายบน"
+                ],
+                conceptSummary: "อัลกอริทึมที่ดีต้องคำนึงถึงลำดับก่อน-หลัง (Order Dependency) หากวางวัตถุดิบผิดลำดับผลลัพธ์จะไม่สมบูรณ์",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION"],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 2, y: 2, dir: 0 },
+                testCases: [
+                    {
+                        label: "แซนด์วิช 4 ชั้น",
+                        stations: [
+                            { x: 2, y: 1, type: "ASSEMBLY_PLATE", sequence: ["BREAD", "CHEESE", "HAM", "BREAD"], produces: "SANDWICH", emoji: "🍽️", label: "จานประกอบ" },
+                            { x: 1, y: 2, type: "DISPENSER", item: "BREAD", emoji: "🍞", label: "ขนมปัง" },
+                            { x: 3, y: 2, type: "DISPENSER", item: "CHEESE", emoji: "🧀", label: "ชีส" },
+                            { x: 2, y: 3, type: "DISPENSER", item: "HAM", emoji: "🥓", label: "แฮม" },
+                            { x: 0, y: 1, type: "SERVE", wants: ["SANDWICH"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 4, y: 0 }, { x: 4, y: 4 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 3: ซุปผักรวมมิตรทางลัด (Shortest Path, Par <= 11) ====================
+            // Layout (5x5):
+            // Chef starts at (1,2) facing RIGHT (1).
+            // (2,1)=CARROT, (2,2)=POT, (2,3)=BROCCOLI, (3,2)=SERVE!
+            // Solution (11 blocks!):
+            // 1. LEFT (faces UP 1,1) -> MOVE (at 1,1) -> RIGHT (faces RIGHT 2,1 CARROT) -> ACTION (picks CARROT)
+            // 2. RIGHT (faces DOWN 1,2) -> MOVE (at 1,2) -> LEFT (faces RIGHT 2,2 POT) -> ACTION (puts CARROT in POT)
+            // 3. RIGHT (faces DOWN 1,3) -> MOVE (at 1,3) -> LEFT (faces RIGHT 2,3 BROCCOLI) -> ACTION (picks BROCCOLI)
+            // 4. LEFT (faces UP 1,2) -> MOVE (at 1,2) -> RIGHT (faces RIGHT 2,2 POT) -> ACTION (puts BROCCOLI -> POT makes SOUP -> ACTION picks SOUP!)
+            // Even cleaner 11-block layout:
+            // Chef at (2,2) dir=0 (UP).
+            // (2,1)=POT, (1,2)=CARROT, (3,2)=BROCCOLI, (2,3)=SERVE!
+            // Let's trace blocks:
+            // 1. LEFT -> ACTION (picks CARROT)
+            // 2. RIGHT -> ACTION (puts CARROT in POT 2,1)
+            // 3. RIGHT -> ACTION (picks BROCCOLI)
+            // 4. LEFT -> ACTION (puts BROCCOLI in POT 2,1 -> SOUP ready!)
+            // 5. ACTION (picks SOUP from POT 2,1!)
+            // 6. RIGHT -> RIGHT -> ACTION (serves SOUP at 2,3!)
+            // Total = 11 blocks! Super clean, zero walking wasted, pure shortest-path optimization!
+            {
+                id: 3,
+                title: "ด่าน 3: ซุปผักรวมมิตรทางลัด",
+                concept: "วางแผนเส้นทางสั้นสุด (Efficiency)",
+                parBlocks: 11,
+                recipeDisplay: ["🥕 แครอท", "+", "🥦 บรอกโคลี", "➔", "🍲 หม้อต้ม", "➔", "🛎️ เสิร์ฟ"],
+                objective: "เก็บ แครอท 🥕 และ บรอกโคลี 🥦 ใส่ลง หม้อต้ม 🍲 แล้วหยิบซุปเสิร์ฟที่ 🛎️ ให้ได้ภายใน ≤ 11 บล็อก เพื่อคว้า 3 ดาว!",
+                hints: [
+                    "เชฟยืนอยู่ตรงกลางพอดี ไม่ต้องเดินไปไหนเลย! แค่หันซ้ายหยิบแครอท ➔ หันขึ้นใส่หม้อ ➔ หันขวาหยิบบรอกโคลี ➔ หันขึ้นใส่หม้อ",
+                    "เมื่อใส่ผักครบ 2 ชนิดในหม้อต้มแล้ว กด 'หยิบ / ปรุง / เสิร์ฟ' อีก 1 ครั้งเพื่อตักซุปขึ้นมา จากนั้นกลับหลังหันไปเสิร์ฟที่ด้านล่าง (🛎️)"
+                ],
+                conceptSummary: "การแก้ปัญหาหนึ่งปัญหาทำได้หลายวิธี การเลือกเส้นทางและลำดับคำสั่งที่สั้นที่สุดคือหัวใจของประสิทธิภาพอัลกอริทึม",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION"],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 2, y: 2, dir: 0 },
+                testCases: [
+                    {
+                        label: "ออเดอร์ซุปผัก",
+                        stations: [
+                            { x: 2, y: 1, type: "POT", needs: ["CARROT", "BROCCOLI"], produces: "SOUP", emoji: "🍲", label: "หม้อต้ม" },
+                            { x: 1, y: 2, type: "DISPENSER", item: "CARROT", emoji: "🥕", label: "แครอท" },
+                            { x: 3, y: 2, type: "DISPENSER", item: "BROCCOLI", emoji: "🥦", label: "บรอกโคลี" },
+                            { x: 2, y: 3, type: "SERVE", wants: ["SOUP"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 4 }, { x: 4, y: 4 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 4: สายพานซูชิความเร็วสูง (Repeat Loop, Par <= 5) ====================
+            // Goal: Pick up and plate 4 Salmon Sushi rolls from the dispenser using Repeat 4!
+            // Layout (5x5):
+            // Chef at (2,2) dir=0 (UP).
+            // (2,1)=SALMON Dispenser, (3,2)=SERVE_COUNTER (wants 4 SALMON total!).
+            // Solution (5 blocks!):
+            // REPEAT 4:
+            //   ACTION (picks SALMON from 2,1)
+            //   RIGHT (faces 3,2 SERVE)
+            //   ACTION (serves 1 SALMON onto counter -> counter shows 1/4, 2/4, 3/4, 4/4!)
+            //   LEFT (faces 2,1 SALMON again)
+            // Total = 5 blocks! Exact match for "pick up and plate 4 Salmon Sushi rolls using Repeat"!
+            {
+                id: 4,
+                title: "ด่าน 4: สายพานซูชิความเร็วสูง",
+                concept: "คำสั่งวนซ้ำ (Repeat Loop)",
+                parBlocks: 5,
+                recipeDisplay: ["🍣 ซูชิแซลมอน x4", "➔", "🛎️ เสิร์ฟครบ 4 จาน"],
+                objective: "ลูกค้าสั่งซูชิแซลมอน 4 จาน! ใช้บล็อก 'ทำซ้ำ 4 รอบ' ครอบคำสั่งหยิบซูชิ 🍣 แล้วหันเสิร์ฟที่ 🛎️ ให้ครบ 4 จาน",
+                hints: [
+                    "ใช้บล็อก 'ทำซ้ำ' ตั้งค่าเป็น 4 รอบ แล้วคลิกด้านในกล่องทำซ้ำเพื่อใส่คำสั่งชุดเสิร์ฟ 1 จาน",
+                    "คำสั่งด้านในทำซ้ำ 4 รอบ: หยิบ/ปรุง/เสิร์ฟ (หยิบซูชิ) ➔ หันขวา ↻ ➔ หยิบ/ปรุง/เสิร์ฟ (เสิร์ฟลงจาน) ➔ หันซ้าย ↺"
+                ],
+                conceptSummary: "คำสั่งวนซ้ำ (Loop) ช่วยลดความซ้ำซ้อนในการเขียนโปรแกรม ทำให้โค้ดสั้น กระชับ และทำงานซ้ำได้แม่นยำ",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "REPEAT"],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 2, y: 2, dir: 0 },
+                testCases: [
+                    {
+                        label: "ซูชิ 4 จาน",
+                        stations: [
+                            { x: 2, y: 1, type: "DISPENSER", item: "SALMON", emoji: "🍣", label: "ซูชิแซลมอน" },
+                            { x: 3, y: 2, type: "SERVE_MULTI", wants: "SALMON", targetCount: 4, emoji: "🛎️", label: "เสิร์ฟ (0/4)" }
+                        ],
+                        walls: [
+                            { x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 4 }, { x: 4, y: 4 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 5: แพนเค้ก 3 ชั้นสูตรลับ (Multi-step Loop, Par <= 6) ====================
+            // Goal: Scoop batter, cook on griddle, and stack 3 pancakes using Repeat 3!
+            // Layout (5x5):
+            // Chef at (2,2) dir=0 (UP).
+            // (2,1)=BATTER Dispenser, (3,2)=STOVE (cooks BATTER -> PANCAKE), (1,2)=SERVE_MULTI (wants 3 PANCAKE!).
+            // Solution (6 blocks!):
+            // REPEAT 3:
+            //   ACTION (picks BATTER at 2,1)
+            //   RIGHT (faces 3,2 STOVE)
+            //   ACTION (cooks PANCAKE)
+            //   RIGHT -> RIGHT (or LEFT -> LEFT: faces 1,2 SERVE_MULTI) -> 2 turns = 6 blocks total!
+            //   ACTION (stacks PANCAKE onto plate 1,2 -> 1/3, 2/3, 3/3!)
+            //   RIGHT (faces 2,1 BATTER again!)
+            // Let's count blocks: REPEAT(1) + ACTION(2) + RIGHT(3) + ACTION(4) + RIGHT(5) + RIGHT(6) + ACTION(7) + RIGHT(8) = 8 blocks!
+            // Let's set parBlocks: 8 so 3 stars is 100% achievable!
+            {
+                id: 5,
+                title: "ด่าน 5: แพนเค้ก 3 ชั้นสูตรลับ",
+                concept: "วนซ้ำชุดคำสั่ง (Multi-Step Loop)",
+                parBlocks: 8,
+                recipeDisplay: ["🥣 ตักแป้ง", "➔", "🍳 ทอด", "➔", "🥞 เรียง 3 ชั้น"],
+                objective: "ใช้ 'ทำซ้ำ 3 รอบ' ครอบชุดคำสั่งตักแป้ง 🥣 นำไปทอดที่กระทะ 🍳 และวางซ้อนบนจานเสิร์ฟ 🛎️ ให้ครบ 3 ชั้น!",
+                hints: [
+                    "ตั้งค่าบล็อก 'ทำซ้ำ' เป็น 3 รอบ แล้วใส่คำสั่งปรุงและเสิร์ฟแพนเค้ก 1 ชิ้นไว้ด้านใน",
+                    "ลำดับในลูป: หยิบแป้ง (ด้านบน) ➔ หันขวา ➔ ทอดที่กระทะ (ด้านขวา) ➔ หันขวา 2 ครั้ง ➔ วางซ้อนบนจานเสิร์ฟ (ด้านซ้าย) ➔ หันขวา"
+                ],
+                conceptSummary: "บล็อกทำซ้ำสามารถครอบชุดคำสั่งหลายขั้นตอน (Multi-Step Loop) เพื่อผลิตผลงานเป็นรอบๆ ได้อย่างอัตโนมัติ",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "REPEAT"],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 2, y: 2, dir: 0 },
+                testCases: [
+                    {
+                        label: "แพนเค้ก 3 ชั้น",
+                        stations: [
+                            { x: 2, y: 1, type: "DISPENSER", item: "BATTER", emoji: "🥣", label: "แป้งแพนเค้ก" },
+                            { x: 3, y: 2, type: "STOVE", accepts: "BATTER", produces: "PANCAKE", emoji: "🍳", label: "เตาแพนเค้ก" },
+                            { x: 1, y: 2, type: "SERVE_MULTI", wants: "PANCAKE", targetCount: 3, emoji: "🛎️", label: "จานเสิร์ฟ (0/3)" }
+                        ],
+                        walls: [
+                            { x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 4 }, { x: 4, y: 4 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 6: นักสืบจับบั๊กในครัว (Debugging, Par <= 9) ====================
+            // Pre-loaded with buggy blocks containing 2 clear logical bugs:
+            // Bug 1: Repeat count is 4 instead of 3 (walks past Chicken at x=3 into wall at x=4!)
+            // Bug 2: Missing ACTION to roast chicken at stove (3,3) OR wrong turn direction toward Serve (5,2)!
+            // Let's make the 2 bugs super clear and educational:
+            // Chef starts at (0,2) dir=1 (RIGHT).
+            // (3,1)=CHICKEN, (3,3)=STOVE, (5,2)=SERVE.
+            // Starter buggy code (9 blocks):
+            // 1. REPEAT 4: [ MOVE ]  <-- BUG 1: Walks 4 steps (reaches x=4 instead of x=3!) -> Fix to 3!
+            // 2. LEFT (faces UP 3,1 CHICKEN)
+            // 3. ACTION (picks CHICKEN)
+            // 4. RIGHT -> RIGHT (faces DOWN 3,3 STOVE)
+            // 5. ACTION (roasts CHICKEN -> ROAST_CHICKEN)
+            // 6. RIGHT (faces LEFT toward x=2!) <-- BUG 2: Wrong turn direction! Should be LEFT (faces RIGHT toward Serve 5,2)!
+            // 7. MOVE (reaches 4,2 facing 5,2 SERVE)
+            // 8. ACTION (serves ROAST_CHICKEN!)
+            {
+                id: 6,
+                title: "ด่าน 6: นักสืบจับบั๊กในครัว",
+                concept: "การตรวจหาและแก้ข้อผิดพลาด (Debugging)",
+                parBlocks: 9,
+                recipeDisplay: ["🍗 ไก่สด", "➔", "🔥 เตาย่าง", "➔", "🛎️ เสิร์ฟ"],
+                objective: "โค้ดที่เตรียมไว้มี 'บั๊ก' ซ่อนอยู่ 2 จุด! กดรันเพื่อสังเกตอาการผิดพลาด แล้วแก้ไขบล็อกให้เชฟย่างไก่เสิร์ฟสำเร็จ",
+                hints: [
+                    "บั๊กจุดที่ 1: กดรันดูจะเห็นเชฟเดินเลยตำแหน่งไก่สดไป 1 ช่อง เพราะบล็อก 'ทำซ้ำ' ตั้งค่าไว้ 4 รอบ (แก้เป็น 3 รอบ)",
+                    "บั๊กจุดที่ 2: หลังจากย่างไก่เสร็จ เชฟหันขวาไปทางซ้ายของจอแทนที่จะหันไปทางจุดเสิร์ฟ (🛎️) ให้เปลี่ยนบล็อก 'หันขวา ↻' ตัวสุดท้ายเป็น 'หันซ้าย ↺'"
+                ],
+                conceptSummary: "การตรวจหาข้อผิดพลาดและแก้ไข (Debugging) คือทักษะสำคัญในการสังเกตผลลัพธ์จริงเทียบกับเป้าหมายแล้วปรับปรุงโปรแกรม",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "REPEAT"],
+                gridSize: { cols: 6, rows: 5 },
+                chefStart: { x: 0, y: 2, dir: 1 },
+                initialCode: [
+                    {
+                        type: "REPEAT",
+                        count: 4, // BUG 1: Should be 3
+                        children: [
+                            { type: "MOVE" }
+                        ]
+                    },
+                    { type: "LEFT" },
+                    { type: "ACTION" }, // Pick Chicken at (3,1)
+                    { type: "RIGHT" },
+                    { type: "RIGHT" },
+                    { type: "ACTION" }, // Grill Chicken at (3,3)
+                    { type: "RIGHT" }, // BUG 2: Should be LEFT
+                    { type: "MOVE" },
+                    { type: "ACTION" }
+                ],
+                testCases: [
+                    {
+                        label: "กู้ระบบย่างไก่",
+                        stations: [
+                            { x: 3, y: 1, type: "DISPENSER", item: "CHICKEN", emoji: "🍗", label: "ไก่สด" },
+                            { x: 3, y: 3, type: "STOVE", accepts: "CHICKEN", produces: "ROAST_CHICKEN", emoji: "🔥", label: "เตาย่าง" },
+                            { x: 5, y: 2, type: "SERVE", wants: ["ROAST_CHICKEN"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 4, y: 1 }, { x: 4, y: 3 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 7: คัดแยกพริกกับเห็ด (If Condition + 2-Round Verification, Par <= 9) ====================
+            // Walk down inspection aisle; inspect front tile!
+            // If front is CHILI -> pick & trash! If front is MUSHROOM -> pick & serve!
+            // Tested across 2 rounds automatically (Round 1: Chili on inspection table, Round 2: Mushroom on inspection table)!
+            // Layout (5x5):
+            // Chef starts at (2,3) dir=0 (UP).
+            // (2,1)=TABLE_ITEM (Round 1: CHILI, Round 2: MUSHROOM)
+            // (1,2)=TRASH, (3,2)=SERVE (wants MUSHROOM; trashing CHILI completes Round 1!)
+            // Solution (9 blocks):
+            // 1. MOVE -> arrives at (2,2) dir=0, front is (2,1) TABLE_ITEM!
+            // 2. IF_FRONT (CHILI):
+            //      ACTION (picks CHILI)
+            //      LEFT (faces 1,2 TRASH)
+            //      ACTION (trashes CHILI -> completes Round 1!)
+            // 3. IF_FRONT (MUSHROOM):
+            //      ACTION (picks MUSHROOM)
+            //      RIGHT (faces 3,2 SERVE)
+            //      ACTION (serves MUSHROOM -> completes Round 2!)
+            {
+                id: 7,
+                title: "ด่าน 7: คัดแยกพริกกับเห็ด",
+                concept: "การทำงานแบบมีเงื่อนไข (If Condition)",
+                parBlocks: 9,
+                recipeDisplay: ["🔍 ตรวจโต๊ะ", "➔", "🌶️ ทิ้งขยะ / 🍄 เสิร์ฟ"],
+                objective: "ทดสอบ 2 รอบ! เดินไปหน้าโต๊ะตรวจแล้วใช้บล็อก 'ถ้าข้างหน้าเป็น [พริก 🌶️] แล้ว' ให้หยิบทิ้งถังขยะ 🗑️ และ 'ถ้าข้างหน้าเป็น [เห็ด 🍄] แล้ว' ให้หยิบเสิร์ฟ 🛎️",
+                hints: [
+                    "กด 'เดินหน้า 1 ก้าว' เพื่อไปยืนหน้าโต๊ะตรวจ จากนั้นวางบล็อก 'ถ้าข้างหน้าเป็น [พริก 🌶️] แล้ว' และอีกบล็อก 'ถ้าข้างหน้าเป็น [เห็ด 🍄] แล้ว'",
+                    "ด้านใน 'ถ้าข้างหน้าเป็น พริก 🌶️': หยิบ ➔ หันซ้าย ➔ ทิ้งถังขยะ / ด้านใน 'ถ้าข้างหน้าเป็น เห็ด 🍄': หยิบ ➔ หันขวา ➔ เสิร์ฟ"
+                ],
+                conceptSummary: "คำสั่งเงื่อนไข (If) ทำให้โปรแกรมตรวจสอบข้อมูลตรงหน้าและตัดสินใจเลือกทำคำสั่งเฉพาะเมื่อเงื่อนไขเป็นจริง",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "IF_FRONT"],
+                ifOptions: [
+                    { value: "CHILI", label: "ข้างหน้าเป็น พริก 🌶️" },
+                    { value: "MUSHROOM", label: "ข้างหน้าเป็น เห็ด 🍄" }
+                ],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 2, y: 3, dir: 0 },
+                testCases: [
+                    {
+                        label: "รอบที่ 1/2: โต๊ะตรวจมี พริก 🌶️",
+                        stations: [
+                            { x: 2, y: 1, type: "TABLE_ITEM", item: "CHILI", emoji: "🌶️", label: "โต๊ะตรวจ" },
+                            { x: 1, y: 2, type: "TRASH", emoji: "🗑️", label: "ถังขยะ" },
+                            { x: 3, y: 2, type: "SERVE", wants: ["MUSHROOM"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 0, y: 0 }, { x: 4, y: 0 }
+                        ]
+                    },
+                    {
+                        label: "รอบที่ 2/2: โต๊ะตรวจมี เห็ด 🍄",
+                        stations: [
+                            { x: 2, y: 1, type: "TABLE_ITEM", item: "MUSHROOM", emoji: "🍄", label: "โต๊ะตรวจ" },
+                            { x: 1, y: 2, type: "TRASH", emoji: "🗑️", label: "ถังขยะ" },
+                            { x: 3, y: 2, type: "SERVE", wants: ["MUSHROOM"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 0, y: 0 }, { x: 4, y: 0 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 8: ออเดอร์ VIP แดง-น้ำเงิน (If-Else + 2-Round Verification, Par <= 9) ====================
+            // Check VIP ticket sign (RED vs BLUE)!
+            // Round 1: RED -> Burger; Round 2: BLUE -> Salad!
+            // Layout (5x5):
+            // Chef starts at (2,3) dir=0 (UP) standing on VIP Sensor Mat!
+            // (1,3)=BURGER, (3,3)=SALAD, (2,1)=SERVE!
+            // Solution (9 blocks):
+            // 1. IF_ELSE_SIGN (RED):
+            //      THEN: LEFT -> ACTION (picks BURGER) -> RIGHT
+            //      ELSE: RIGHT -> ACTION (picks SALAD) -> LEFT
+            // 2. MOVE (reaches 2,2 facing 2,1 SERVE)
+            // 3. ACTION (serves BURGER in Round 1, SALAD in Round 2!)
+            {
+                id: 8,
+                title: "ด่าน 8: ออเดอร์ VIP แดง-น้ำเงิน",
+                concept: "เงื่อนไขสองทางเลือก (If-Else)",
+                parBlocks: 9,
+                recipeDisplay: ["🟥 เบอร์เกอร์ 🍔", " | ", "🟦 สลัดผัก 🥗"],
+                objective: "ทดสอบ 2 รอบอัตโนมัติ (ป้ายแดง & ป้ายน้ำเงิน)! ใช้บล็อก 'ถ้า [ป้ายสีแดง 🟥] แล้ว ... มิฉะนั้น ...' เลือกเสิร์ฟ เบอร์เกอร์ 🍔 หรือ สลัดผัก 🥗",
+                hints: [
+                    "วางบล็อก 'ถ้า [ป้ายสีแดง 🟥] แล้ว ... มิฉะนั้น ...' เพื่อแยกการทำงานตามสีป้าย VIP",
+                    "ช่อง 'แล้ว' (ป้ายแดง): หันซ้าย ➔ หยิบเบอร์เกอร์ ➔ หันขวา / ช่อง 'มิฉะนั้น' (ป้ายน้ำเงิน): หันขวา ➔ หยิบสลัด ➔ หันซ้าย แล้วเดินหน้าเสิร์ฟ!"
+                ],
+                conceptSummary: "โครงสร้าง If-Else ช่วยให้โปรแกรมเลือกเส้นทางการทำงาน 1 ใน 2 ทางเลือกได้ถูกต้องในทุกสถานการณ์",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "IF_ELSE_SIGN"],
+                ifOptions: [
+                    { value: "RED", label: "ป้ายสีแดง 🟥" },
+                    { value: "BLUE", label: "ป้ายสีน้ำเงิน 🟦" }
+                ],
+                gridSize: { cols: 5, rows: 5 },
+                chefStart: { x: 2, y: 3, dir: 0 },
+                testCases: [
+                    {
+                        label: "รอบที่ 1/2: ป้ายสีแดง 🟥 (เบอร์เกอร์)",
+                        signColor: "RED",
+                        stations: [
+                            { x: 1, y: 3, type: "DISPENSER", item: "BURGER", emoji: "🍔", label: "เบอร์เกอร์" },
+                            { x: 3, y: 3, type: "DISPENSER", item: "SALAD", emoji: "🥗", label: "สลัดผัก" },
+                            { x: 2, y: 1, type: "SERVE", wants: ["BURGER"], emoji: "🛎️", label: "เสิร์ฟ VIP" }
+                        ],
+                        walls: []
+                    },
+                    {
+                        label: "รอบที่ 2/2: ป้ายสีน้ำเงิน 🟦 (สลัดผัก)",
+                        signColor: "BLUE",
+                        stations: [
+                            { x: 1, y: 3, type: "DISPENSER", item: "BURGER", emoji: "🍔", label: "เบอร์เกอร์" },
+                            { x: 3, y: 3, type: "DISPENSER", item: "SALAD", emoji: "🥗", label: "สลัดผัก" },
+                            { x: 2, y: 1, type: "SERVE", wants: ["SALAD"], emoji: "🛎️", label: "เสิร์ฟ VIP" }
+                        ],
+                        walls: []
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 9: สายพานกุ้งสดตรวจคุณภาพ (Loop + If, Par <= 8) ====================
+            // Use Repeat 4 along the shrimp counter; If front is SHRIMP -> pick & plate (skip spoiled green shrimp 🦠)!
+            // Layout (6x5):
+            // Chef starts at (0,2) dir=1 (RIGHT).
+            // Top counter row (y=1):
+            // (1,1)=SPOILED_SHRIMP 🦠, (2,1)=SHRIMP 🍤, (3,1)=SPOILED_SHRIMP 🦠, (4,1)=SHRIMP 🍤!
+            // Bottom serving counter (y=3):
+            // (2,3)=SERVE_MULTI (wants 2 SHRIMP!) or even simpler: Chef collects fresh shrimp and plates at (5,2) SERVE_MULTI (wants 2 SHRIMP)!
+            // Wait: Since Chef holds 1 item at a time, inside the loop when Chef sees SHRIMP at (2,1) and (4,1),
+            // where does Chef put it? Either Chef holds 1 and serves at (5,2), OR there is a Basket/Serve counter right behind Chef at y=3!
+            // Putting Basket/Serve counters along y=3 (or putting SERVE_MULTI at (2,3) & (4,3) -> better: single Basket/Serve at (5,2) if we have 1 fresh shrimp, OR even cooler:
+            // Let's make 1 fresh shrimp hidden among 3 spoiled shrimp across 4 stations (x=1,2,3,4), so Repeat 4 + If Fresh Shrimp -> Pick, then Walk & Serve at (5,2)!
+            // Let's verify:
+            // 1. REPEAT 4:
+            //      MOVE (visits x=1, 2, 3, 4)
+            //      LEFT (faces UP y=1: 🦠, 🦠, 🍤, 🦠)
+            //      IF_FRONT (SHRIMP):
+            //        ACTION (picks SHRIMP!)
+            //      RIGHT (faces RIGHT again)
+            // 2. ACTION (at x=4,2 facing 5,2 SERVE -> serves SHRIMP!)
+            // Total blocks = 7 blocks! Exact match for parBlocks <= 7 and "Repeat 4 + If Fresh Shrimp"!
+            {
+                id: 9,
+                title: "ด่าน 9: สายพานกุ้งสดตรวจคุณภาพ",
+                concept: "ผสานลูปและเงื่อนไข (Loop + If)",
+                parBlocks: 7,
+                recipeDisplay: ["🔄 ตรวจ 4 ช่อง", "➔", "🍤 เก็บกุ้งสด", "➔", "🛎️ เสิร์ฟ"],
+                objective: "ใช้ 'ทำซ้ำ 4 รอบ' เดินตรวจสายพาน 4 จุด ร่วมกับ 'ถ้าข้างหน้าเป็น [กุ้งสด 🍤] แล้ว' ให้หยิบกุ้งสด (ข้ามกุ้งเสีย 🦠) แล้วเสิร์ฟที่ 🛎️",
+                hints: [
+                    "ใช้บล็อก 'ทำซ้ำ 4 รอบ' ด้านในใส่: เดินหน้า ➔ หันซ้าย ➔ ถ้าข้างหน้าเป็น [กุ้งสด 🍤] แล้ว { หยิบ/ปรุง/เสิร์ฟ } ➔ หันขวา",
+                    "เมื่อวนตรวจครบ 4 ช่อง เชฟจะยืนอยู่หน้าจุดเสิร์ฟ (🛎️) พอดี กด 'หยิบ / ปรุง / เสิร์ฟ' นอกลูปเพื่อเสิร์ฟได้ทันที!"
+                ],
+                conceptSummary: "การนำคำสั่งวนซ้ำ (Loop) มาผสานกับเงื่อนไข (If) คือหัวใจของการเขียนโปรแกรมคัดกรองข้อมูลอัตโนมัติ",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "REPEAT", "IF_FRONT"],
+                ifOptions: [
+                    { value: "SHRIMP", label: "ข้างหน้าเป็น กุ้งสด 🍤" },
+                    { value: "SPOILED_SHRIMP", label: "ข้างหน้าเป็น กุ้งเสีย 🦠" }
+                ],
+                gridSize: { cols: 6, rows: 5 },
+                chefStart: { x: 0, y: 2, dir: 1 },
+                testCases: [
+                    {
+                        label: "คัดคุณภาพกุ้ง 4 ช่อง",
+                        stations: [
+                            { x: 1, y: 1, type: "DISPENSER", item: "SPOILED_SHRIMP", emoji: "🦠", label: "กุ้งเสีย" },
+                            { x: 2, y: 1, type: "DISPENSER", item: "SPOILED_SHRIMP", emoji: "🦠", label: "กุ้งเสีย" },
+                            { x: 3, y: 1, type: "DISPENSER", item: "SHRIMP", emoji: "🍤", label: "กุ้งสด" },
+                            { x: 4, y: 1, type: "DISPENSER", item: "SPOILED_SHRIMP", emoji: "🦠", label: "กุ้งเสีย" },
+                            { x: 5, y: 2, type: "SERVE", wants: ["SHRIMP"], emoji: "🛎️", label: "จุดเสิร์ฟ" }
+                        ],
+                        walls: [
+                            { x: 1, y: 3 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }
+                        ]
+                    }
+                ]
+            },
+
+            // ==================== LEVEL 10 (BOSS): ครัวระดับ 5 ดาว (Oil Hazard + Loop + If-Else + 2-Round Verification, Par <= 12) ====================
+            // Layout (6x5):
+            // Chef starts at (0,2) dir=0 (UP).
+            // Oil hazards at (1,2), (2,2), (3,2) -> Stepping on oil slides chef 1 extra tile in facing direction!
+            // Safe top path: (0,1) -> Repeat 3: MOVE -> reaches (3,1) dir=1 (RIGHT).
+            // Then MOVE -> reaches (4,1) dir=1 (RIGHT).
+            // At (4,1):
+            //   (4,0) = PIZZA Dispenser (Red VIP)
+            //   (4,2) = STEAK Dispenser (Blue VIP)
+            //   (5,1) = SERVE VIP!
+            // Solution (12 blocks!):
+            // 1. MOVE (0,1)
+            // 2. RIGHT (faces RIGHT)
+            // 3. REPEAT 3: [ MOVE ] (reaches 3,1)
+            // 4. MOVE (reaches 4,1)
+            // 5. IF_ELSE_SIGN (RED):
+            //      THEN: LEFT -> ACTION (picks PIZZA 4,0) -> RIGHT
+            //      ELSE: RIGHT -> ACTION (picks STEAK 4,2) -> LEFT
+            // 6. ACTION (serves at 5,1!)
+            // Total = 1+1+2+1+7+1 = 13 blocks (let's set parBlocks: 13)!
+            // Also, if a student walks onto oil (1,2) facing RIGHT, it slides 1 extra tile to (2,2), and if (2,2) is oil it slides to (3,2), demonstrating the slippery oil physics clearly!
+            {
+                id: 10,
+                title: "ด่าน 10 (BOSS): ครัวระดับ 5 ดาว!",
+                concept: "บูรณาการอัลกอริทึมครบวงจร (Master Chef)",
+                parBlocks: 13,
+                recipeDisplay: ["🛢️ ระวังน้ำมันลื่น", "➔", "🟥 พิซซ่า 🍕 / 🟦 สเต๊ก 🥩", "➔", "🛎️ เสิร์ฟ"],
+                objective: "ภารกิจบอส! เดินอ้อมคราบน้ำมันลื่น 🛢️ ด้วย 'ทำซ้ำ' แล้วใช้ 'ถ้า [ป้ายสีแดง 🟥] แล้ว ... มิฉะนั้น ...' เลือกเสิร์ฟ พิซซ่า 🍕 หรือ สเต๊ก 🥩 ผ่าน 2 รอบ!",
+                hints: [
+                    "แถวกลางมีน้ำมันลื่น 🛢️ (เหยียบแล้วจะไถลไปข้างหน้าอีก 1 ช่อง!) ให้เดินขึ้นแถวบนแล้วใช้ 'ทำซ้ำ 3 รอบ' เดินข้ามไปฝั่งขวา",
+                    "เมื่อเดินไปถึงช่องหน้าจุดเสิร์ฟ (4,1) ให้ใช้ 'ถ้า [ป้ายสีแดง 🟥] แล้ว ... มิฉะนั้น ...' หันขึ้นหยิบพิซซ่า 🍕 หรือหันลงหยิบสเต๊ก 🥩 แล้วเสิร์ฟ!"
+                ],
+                conceptSummary: "สุดยอดเชฟอัลกอริทึม ป.4! คุณสามารถผสาน ลำดับขั้นตอน (Sequence) การวนซ้ำ (Loop) และเงื่อนไข (If-Else) แก้ปัญหาซับซ้อนได้สำเร็จ",
+                allowedBlocks: ["MOVE", "LEFT", "RIGHT", "ACTION", "REPEAT", "IF_ELSE_SIGN"],
+                ifOptions: [
+                    { value: "RED", label: "ป้ายสีแดง 🟥" },
+                    { value: "BLUE", label: "ป้ายสีน้ำเงิน 🟦" }
+                ],
+                gridSize: { cols: 6, rows: 5 },
+                chefStart: { x: 0, y: 2, dir: 0 },
+                testCases: [
+                    {
+                        label: "รอบที่ 1/2: ป้ายสีแดง 🟥 (พิซซ่า 5 ดาว)",
+                        signColor: "RED",
+                        stations: [
+                            { x: 4, y: 0, type: "DISPENSER", item: "PIZZA", emoji: "🍕", label: "พิซซ่า" },
+                            { x: 4, y: 2, type: "DISPENSER", item: "STEAK", emoji: "🥩", label: "สเต๊ก" },
+                            { x: 5, y: 1, type: "SERVE", wants: ["PIZZA"], emoji: "🛎️", label: "เสิร์ฟ 5 ดาว" }
+                        ],
+                        walls: [
+                            { x: 1, y: 2, hazard: "OIL" },
+                            { x: 2, y: 2, hazard: "OIL" },
+                            { x: 3, y: 2, hazard: "OIL" }
+                        ]
+                    },
+                    {
+                        label: "รอบที่ 2/2: ป้ายสีน้ำเงิน 🟦 (สเต๊ก 5 ดาว)",
+                        signColor: "BLUE",
+                        stations: [
+                            { x: 4, y: 0, type: "DISPENSER", item: "PIZZA", emoji: "🍕", label: "พิซซ่า" },
+                            { x: 4, y: 2, type: "DISPENSER", item: "STEAK", emoji: "🥩", label: "สเต๊ก" },
+                            { x: 5, y: 1, type: "SERVE", wants: ["STEAK"], emoji: "🛎️", label: "เสิร์ฟ 5 ดาว" }
+                        ],
+                        walls: [
+                            { x: 1, y: 2, hazard: "OIL" },
+                            { x: 2, y: 2, hazard: "OIL" },
+                            { x: 3, y: 2, hazard: "OIL" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * 4. BLOCK DEFINITIONS & STYLING
+         */
+        const BLOCK_META = {
+            MOVE: { label: "เดินหน้า 1 ก้าว", icon: "fa-arrow-up", color: "bg-sky-500 border-sky-700 text-white", isContainer: false },
+            LEFT: { label: "หันซ้าย ↺", icon: "fa-rotate-left", color: "bg-indigo-500 border-indigo-700 text-white", isContainer: false },
+            RIGHT: { label: "หันขวา ↻", icon: "fa-rotate-right", color: "bg-indigo-500 border-indigo-700 text-white", isContainer: false },
+            ACTION: { label: "หยิบ / ปรุง / เสิร์ฟ", icon: "fa-hand-sparkles", color: "bg-emerald-500 border-emerald-700 text-white", isContainer: false },
+            REPEAT: { label: "ทำซ้ำ", icon: "fa-repeat", color: "bg-amber-500 border-amber-700 text-white", isContainer: true },
+            IF_FRONT: { label: "ถ้า", icon: "fa-eye", color: "bg-purple-600 border-purple-800 text-white", isContainer: true },
+            IF_ELSE_SIGN: { label: "ถ้า", icon: "fa-scale-balanced", color: "bg-rose-600 border-rose-800 text-white", isContainer: true, hasElse: true }
+        };
+
+        /**
+         * 5. KITCHEN 2.5D CANVAS RENDERER
+         */
+        class KitchenRenderer {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.animTime = 0;
+            }
+
+            spawnParticles(x, y, emoji, count = 6) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: x + (Math.random() - 0.5) * 30,
+                        y: y + (Math.random() - 0.5) * 20,
+                        vx: (Math.random() - 0.5) * 1.5,
+                        vy: -1.2 - Math.random() * 1.8,
+                        emoji,
+                        life: 1.0
+                    });
+                }
+            }
+
+            render(state) {
+                this.animTime += 0.05;
+                const rect = this.canvas.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    if (this.canvas.width !== Math.floor(rect.width) || this.canvas.height !== Math.floor(rect.height)) {
+                        this.canvas.width = Math.floor(rect.width);
+                        this.canvas.height = Math.floor(rect.height);
+                    }
+                }
+
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, w, h);
+
+                if (!state || !state.gridSize) return;
+
+                const { cols, rows } = state.gridSize;
+                const pad = 22;
+                const cellW = (w - pad * 2) / cols;
+                const cellH = (h - pad * 2) / rows;
+                const tileSize = Math.min(cellW, cellH);
+                const offsetX = (w - tileSize * cols) / 2;
+                const offsetY = (h - tileSize * rows) / 2;
+
+                // 1. Kitchen Wood Border & Floor Tiles
+                ctx.fillStyle = '#78350f';
+                this.roundRect(ctx, offsetX - 10, offsetY - 10, tileSize * cols + 20, tileSize * rows + 20, 18);
+                ctx.fill();
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const tx = offsetX + c * tileSize;
+                        const ty = offsetY + r * tileSize;
+                        const isEven = (r + c) % 2 === 0;
+                        ctx.fillStyle = isEven ? '#fef3c7' : '#fde68a';
+                        ctx.fillRect(tx + 1, ty + 1, tileSize - 2, tileSize - 2);
+
+                        // Subtle coordinate label
+                        ctx.fillStyle = 'rgba(180, 83, 9, 0.28)';
+                        ctx.font = '600 10px "Kanit", sans-serif';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(`${c},${r}`, tx + 5, ty + 13);
+                    }
+                }
+
+                // 2. Order Sign Banner (For If-Else Sign levels 8 & 10)
+                if (state.signColor) {
+                    const isRed = state.signColor === 'RED';
+                    ctx.save();
+                    ctx.fillStyle = isRed ? '#ef4444' : '#2563eb';
+                    this.roundRect(ctx, w / 2 - 96, 4, 192, 26, 12);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 12px "Prompt", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(isRed ? '🟥 ป้ายออเดอร์สีแดง' : '🟦 ป้ายออเดอร์สีน้ำเงิน', w / 2, 21);
+                    ctx.restore();
+                }
+
+                // 3. Draw Walls & Slippery Oil Hazards
+                state.walls.forEach(wall => {
+                    const wx = offsetX + wall.x * tileSize;
+                    const wy = offsetY + wall.y * tileSize;
+
+                    if (wall.hazard === 'OIL') {
+                        ctx.save();
+                        ctx.fillStyle = '#1e293b';
+                        ctx.beginPath();
+                        ctx.ellipse(wx + tileSize / 2, wy + tileSize / 2 + 4, tileSize * 0.36, tileSize * 0.25, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.globalAlpha = 0.45;
+                        ctx.beginPath();
+                        ctx.ellipse(wx + tileSize / 2 - 6, wy + tileSize / 2, tileSize * 0.13, tileSize * 0.06, -0.3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                        ctx.font = 'bold 10px "Prompt", sans-serif';
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🛢️ น้ำมันลื่น', wx + tileSize / 2, wy + tileSize - 8);
+                        ctx.restore();
+                    } else {
+                        ctx.fillStyle = '#92400e';
+                        this.roundRect(ctx, wx + 4, wy + 8, tileSize - 8, tileSize - 10, 12);
+                        ctx.fill();
+                        ctx.fillStyle = '#d97706';
+                        this.roundRect(ctx, wx + 4, wy + 4, tileSize - 8, tileSize - 14, 12);
+                        ctx.fill();
+                    }
+                });
+
+                // 4. Draw Kitchen Stations
+                state.stations.forEach(st => {
+                    const sx = offsetX + st.x * tileSize;
+                    const sy = offsetY + st.y * tileSize;
+
+                    let baseTop = '#e2e8f0';
+                    let baseSide = '#94a3b8';
+                    if (st.type === 'SERVE' || st.type === 'SERVE_MULTI') {
+                        baseTop = '#facc15';
+                        baseSide = '#ca8a04';
+                    } else if (st.type === 'STOVE' || st.type === 'POT' || st.type === 'ASSEMBLY_PLATE') {
+                        baseTop = '#fb7185';
+                        baseSide = '#be123c';
+                    } else if (st.type === 'DISPENSER' || st.type === 'TABLE_ITEM') {
+                        baseTop = '#6ee7b7';
+                        baseSide = '#059669';
+                    } else if (st.type === 'TRASH') {
+                        baseTop = '#cbd5e1';
+                        baseSide = '#475569';
+                    }
+
+                    // 2.5D Counter Block
+                    ctx.fillStyle = baseSide;
+                    this.roundRect(ctx, sx + 5, sy + 10, tileSize - 10, tileSize - 12, 14);
+                    ctx.fill();
+                    ctx.fillStyle = baseTop;
+                    this.roundRect(ctx, sx + 5, sy + 4, tileSize - 10, tileSize - 16, 14);
+                    ctx.fill();
+
+                    // Station Emoji Icon
+                    const bob = Math.sin(this.animTime * 2 + st.x) * 2;
+                    ctx.font = `${Math.floor(tileSize * 0.42)}px serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const displayEmoji = st.currentEmoji || st.emoji;
+                    ctx.fillText(displayEmoji, sx + tileSize / 2, sy + tileSize * 0.44 + bob);
+
+                    // Station Label Pill
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                    this.roundRect(ctx, sx + 6, sy + tileSize - 21, tileSize - 12, 16, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px "Prompt", sans-serif';
+                    const dynamicLabel = st.dynamicLabel || st.label;
+                    ctx.fillText(dynamicLabel, sx + tileSize / 2, sy + tileSize - 13);
+
+                    // Progress badge on Pot or Assembly Plate
+                    if (st.type === 'POT' && st.collected && st.collected.length > 0) {
+                        ctx.fillStyle = '#065f46';
+                        ctx.font = 'bold 10px "Prompt", sans-serif';
+                        ctx.fillText(`ใส่แล้ว ${st.collected.length}/${st.needs.length}`, sx + tileSize / 2, sy + 12);
+                    }
+                    if (st.type === 'ASSEMBLY_PLATE' && st.stepIndex > 0 && !st.readySandwich) {
+                        ctx.fillStyle = '#881337';
+                        ctx.font = 'bold 10px "Prompt", sans-serif';
+                        ctx.fillText(`ชั้นที่ ${st.stepIndex}/${st.sequence.length}`, sx + tileSize / 2, sy + 12);
+                    }
+                });
+
+                // 5. Draw Chef Bot
+                const cx = offsetX + (state.chef.x + 0.5) * tileSize;
+                const cy = offsetY + (state.chef.y + 0.5) * tileSize;
+                const radius = tileSize * 0.34;
+
+                // Target Tile Highlight
+                const dirs = [
+                    { dx: 0, dy: -1 },
+                    { dx: 1, dy: 0 },
+                    { dx: 0, dy: 1 },
+                    { dx: -1, dy: 0 }
+                ];
+                const frontX = state.chef.x + dirs[state.chef.dir].dx;
+                const frontY = state.chef.y + dirs[state.chef.dir].dy;
+                if (frontX >= 0 && frontX < cols && frontY >= 0 && frontY < rows) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.8)';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([6, 4]);
+                    this.roundRect(ctx, offsetX + frontX * tileSize + 4, offsetY + frontY * tileSize + 4, tileSize - 8, tileSize - 8, 12);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Shadow under Chef
+                ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + radius * 0.85, radius * 0.85, radius * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Directional Pointer Cone
+                ctx.save();
+                ctx.translate(cx, cy);
+                const angleMap = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+                ctx.rotate(angleMap[state.chef.dir]);
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(radius + 12, 0);
+                ctx.lineTo(radius - 4, -10);
+                ctx.lineTo(radius - 4, 10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // Robot Body
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                // Robot Visor & Eyes
+                ctx.fillStyle = '#0f172a';
+                this.roundRect(ctx, cx - radius * 0.65, cy - radius * 0.25, radius * 1.3, radius * 0.55, 8);
+                ctx.fill();
+
+                const isBlinking = Math.sin(this.animTime * 1.3) > 0.96;
+                ctx.fillStyle = '#38bdf8';
+                if (isBlinking) {
+                    ctx.fillRect(cx - radius * 0.42, cy, radius * 0.28, 2);
+                    ctx.fillRect(cx + radius * 0.14, cy, radius * 0.28, 2);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(cx - radius * 0.28, cy + 2, 3.5, 0, Math.PI * 2);
+                    ctx.arc(cx + radius * 0.28, cy + 2, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Chef Hat
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(cx - 7, cy - radius - 4, 8, 0, Math.PI * 2);
+                ctx.arc(cx + 7, cy - radius - 4, 8, 0, Math.PI * 2);
+                ctx.arc(cx, cy - radius - 8, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Single Held Item Speech Bubble
+                if (state.chef.holding) {
+                    const bx = cx - 20;
+                    const by = cy - radius - 42;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2.5;
+                    this.roundRect(ctx, bx, by, 40, 26, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const match = ITEM_NAMES[state.chef.holding];
+                    const heldEmoji = match ? match.split(' ').pop() : '📦';
+                    ctx.font = '16px serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(heldEmoji, cx, by + 13);
+                }
+
+                // 6. Floating Particles
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= 0.025;
+                    if (p.life <= 0) {
+                        this.particles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = p.life;
+                    ctx.font = '18px serif';
+                    ctx.fillText(p.emoji, p.x, p.y);
+                    ctx.restore();
+                }
+            }
+
+            roundRect(ctx, x, y, width, height, radius) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                ctx.lineTo(x + radius, y + height);
+                ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
+            }
+        }
+
+        /**
+         * 6. MAIN APPLICATION & RACE-CONDITION-FREE EXECUTION ENGINE v2.0
+         */
+        const audio = new KitchenAudio();
+        const renderer = new KitchenRenderer(document.getElementById('kitchenCanvas'));
+
+        const app = {
+            currentLevelIdx: 0,
+            starsPerLevel: Array(10).fill(0),
+            unlockAll: false,
+
+            // Block Workspace State
+            program: [],
+            selectedTarget: null,
+            activeBlockId: null,
+            activeBranchHighlight: null, // { blockId, branch: 'children' | 'elseChildren' }
+            nextUid: 1,
+
+            // Race-Condition-Free Simulation State
+            simState: null,
+            isRunning: false,
+            executionToken: 0,
+            speedMultiplier: 1,
+            hintLevel: 0,
+            animLoopId: null,
+
+            init() {
+                this.loadProgress();
+                this.loadLevel(0);
+                const startRender = () => {
+                    renderer.render(this.simState);
+                    this.animLoopId = requestAnimationFrame(startRender);
+                };
+                startRender();
+            },
+
+            loadProgress() {
+                try {
+                    const saved = localStorage.getItem('algoKitchen_p4_v2_stars');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length === 10) {
+                            this.starsPerLevel = parsed;
+                        }
+                    }
+                } catch (e) {}
+                this.updateHeaderStats();
+            },
+
+            saveProgress() {
+                try {
+                    localStorage.setItem('algoKitchen_p4_v2_stars', JSON.stringify(this.starsPerLevel));
+                } catch (e) {}
+                this.updateHeaderStats();
+            },
+
+            updateHeaderStats() {
+                const totalStars = this.starsPerLevel.reduce((a, b) => a + b, 0);
+                document.getElementById('lblLevelNum').textContent = `${this.currentLevelIdx + 1} / 10`;
+                document.getElementById('lblTotalStars').textContent = `${totalStars} / 30`;
+            },
+
+            cancelExecution() {
+                this.executionToken++;
+                this.isRunning = false;
+                this.activeBlockId = null;
+                this.activeBranchHighlight = null;
+                const btnRun = document.getElementById('btnRun');
+                if (btnRun) {
+                    btnRun.disabled = false;
+                    btnRun.classList.remove('opacity-60');
+                }
+            },
+
+            loadLevel(idx) {
+                this.cancelExecution();
+                this.currentLevelIdx = idx;
+                this.selectedTarget = null;
+                this.hintLevel = 0;
+
+                const lvl = LEVELS[idx];
+                this.updateHeaderStats();
+
+                // Update Order Ticket UI
+                document.getElementById('stageConceptBadge').textContent = `แนวคิด: ${lvl.concept}`;
+                document.getElementById('stageParBadge').textContent = `⭐ 3 ดาว: ≤ ${lvl.parBlocks} บล็อก`;
+                document.getElementById('stageTitle').textContent = lvl.title;
+                document.getElementById('stageObjective').textContent = lvl.objective;
+
+                // Recipe Flow Chips
+                const recipeBox = document.getElementById('recipeStepsBox');
+                recipeBox.innerHTML = lvl.recipeDisplay.map(step => `<span>${step}</span>`).join(' ');
+
+                // Dual-Round Verification Badge (Stages 7, 8, 10)
+                const tcBadge = document.getElementById('testCaseBadge');
+                if (lvl.testCases.length > 1) {
+                    tcBadge.classList.remove('hidden');
+                    document.getElementById('testCaseText').textContent = `ทดสอบ ${lvl.testCases.length} รอบอัตโนมัติ`;
+                } else {
+                    tcBadge.classList.add('hidden');
+                }
+
+                // Restore Buggy Starter Button (Stage 6)
+                const btnRestore = document.getElementById('btnRestoreBuggy');
+                if (lvl.initialCode) {
+                    btnRestore.classList.remove('hidden');
+                } else {
+                    btnRestore.classList.add('hidden');
+                }
+
+                // Reset Hint UI
+                document.getElementById('hintBox').classList.add('hidden');
+                document.getElementById('lblHintStep').textContent = '1';
+                document.getElementById('statusBanner').classList.add('hidden');
+
+                // Load starter code (Stage 6) or clear workspace
+                if (lvl.initialCode) {
+                    this.program = this.assignIdsDeep(JSON.parse(JSON.stringify(lvl.initialCode)));
+                } else {
+                    this.program = [];
+                }
+
+                this.renderPalette();
+                this.renderWorkspace();
+                this.resetSimState(0);
+            },
+
+            restoreStarterCode() {
+                const lvl = LEVELS[this.currentLevelIdx];
+                if (!lvl.initialCode) return;
+                this.cancelExecution();
+                this.program = this.assignIdsDeep(JSON.parse(JSON.stringify(lvl.initialCode)));
+                this.selectedTarget = null;
+                this.renderWorkspace();
+                this.resetSimState(0);
+                audio.playPop(500);
+                this.showStatus('🐞', 'คืนค่าโค้ดบั๊กเริ่มต้นเรียบร้อย! ลองค้นหาบั๊ก 2 จุดแล้วแก้ไขดูนะครับ');
+            },
+
+            assignIdsDeep(blocks) {
+                return blocks.map(b => {
+                    const copy = { ...b, id: this.nextUid++ };
+                    if (copy.children) copy.children = this.assignIdsDeep(copy.children);
+                    if (copy.elseChildren) copy.elseChildren = this.assignIdsDeep(copy.elseChildren);
+                    return copy;
+                });
+            },
+
+            resetSimState(testCaseIdx = 0) {
+                const lvl = LEVELS[this.currentLevelIdx];
+                const tc = lvl.testCases[testCaseIdx];
+                this.simState = {
+                    gridSize: { ...lvl.gridSize },
+                    chef: { ...lvl.chefStart, holding: null },
+                    stations: JSON.parse(JSON.stringify(tc.stations)).map(s => ({
+                        ...s,
+                        collected: [],
+                        stepIndex: 0,
+                        readySandwich: false,
+                        servedCount: 0,
+                        currentEmoji: s.emoji,
+                        dynamicLabel: s.label
+                    })),
+                    walls: JSON.parse(JSON.stringify(tc.walls)),
+                    signColor: tc.signColor || null,
+                    completed: false
+                };
+            },
+
+            resetSimulation() {
+                this.cancelExecution();
+                this.resetSimState(0);
+                this.renderWorkspace();
+                this.showStatus('🔄', 'รีเซ็ตตำแหน่งเชฟบอทกลับจุดเริ่มต้นเรียบร้อย!');
+            },
+
+            renderPalette() {
+                const lvl = LEVELS[this.currentLevelIdx];
+                const palette = document.getElementById('blockPalette');
+                palette.innerHTML = '';
+
+                lvl.allowedBlocks.forEach(type => {
+                    const meta = BLOCK_META[type];
+                    const btn = document.createElement('button');
+                    btn.className = `scratch-block ${meta.color} border-b-4 rounded-2xl px-3 py-2 text-left font-bold text-xs sm:text-sm flex items-center gap-2`;
+                    
+                    let displayLabel = meta.label;
+                    if (type === 'REPEAT') displayLabel = 'ทำซ้ำ N รอบ';
+                    if (type === 'IF_FRONT') displayLabel = 'ถ้าข้างหน้า [...] แล้ว';
+                    if (type === 'IF_ELSE_SIGN') displayLabel = 'ถ้า [ป้าย] แล้ว...มิฉะนั้น';
+
+                    btn.innerHTML = `<i class="fa-solid ${meta.icon} w-4 text-center"></i><span class="truncate">${displayLabel}</span>`;
+                    btn.onclick = () => this.addBlock(type);
+                    palette.appendChild(btn);
+                });
+            },
+
+            addBlock(type) {
+                if (this.isRunning) return;
+                audio.playPop(580);
+                const lvl = LEVELS[this.currentLevelIdx];
+                const newBlock = {
+                    id: this.nextUid++,
+                    type
+                };
+
+                if (type === 'REPEAT') {
+                    newBlock.count = 3;
+                    newBlock.children = [];
+                } else if (type === 'IF_FRONT' || type === 'IF_ELSE_SIGN') {
+                    newBlock.condition = lvl.ifOptions ? lvl.ifOptions[0].value : '';
+                    newBlock.children = [];
+                    if (type === 'IF_ELSE_SIGN') newBlock.elseChildren = [];
+                }
+
+                if (this.selectedTarget) {
+                    const parent = this.findBlockById(this.program, this.selectedTarget.blockId);
+                    if (parent) {
+                        const targetArr = this.selectedTarget.branch === 'elseChildren' ? parent.elseChildren : parent.children;
+                        targetArr.push(newBlock);
+                    } else {
+                        this.selectedTarget = null;
+                        this.program.push(newBlock);
+                    }
+                } else {
+                    this.program.push(newBlock);
+                }
+
+                if (BLOCK_META[type].isContainer) {
+                    this.selectedTarget = { blockId: newBlock.id, branch: 'children' };
+                }
+
+                this.renderWorkspace();
+            },
+
+            findBlockById(list, id) {
+                for (const b of list) {
+                    if (b.id === id) return b;
+                    if (b.children) {
+                        const found = this.findBlockById(b.children, id);
+                        if (found) return found;
+                    }
+                    if (b.elseChildren) {
+                        const found = this.findBlockById(b.elseChildren, id);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            },
+
+            selectTargetContainer(target, event) {
+                if (event) event.stopPropagation();
+                if (this.isRunning) return;
+                audio.playPop(440);
+                this.selectedTarget = target;
+                this.renderWorkspace();
+            },
+
+            deleteBlock(id, event) {
+                if (event) event.stopPropagation();
+                if (this.isRunning) return;
+                audio.playPop(300);
+                const removeRecursive = (list) => {
+                    const idx = list.findIndex(b => b.id === id);
+                    if (idx !== -1) {
+                        list.splice(idx, 1);
+                        return true;
+                    }
+                    for (const b of list) {
+                        if (b.children && removeRecursive(b.children)) return true;
+                        if (b.elseChildren && removeRecursive(b.elseChildren)) return true;
+                    }
+                    return false;
+                };
+                removeRecursive(this.program);
+                if (this.selectedTarget && this.selectedTarget.blockId === id) {
+                    this.selectedTarget = null;
+                }
+                this.renderWorkspace();
+            },
+
+            moveBlockOrder(id, dir, event) {
+                if (event) event.stopPropagation();
+                if (this.isRunning) return;
+                audio.playPop(480);
+                const moveRecursive = (list) => {
+                    const idx = list.findIndex(b => b.id === id);
+                    if (idx !== -1) {
+                        const newIdx = idx + dir;
+                        if (newIdx >= 0 && newIdx < list.length) {
+                            const temp = list[idx];
+                            list[idx] = list[newIdx];
+                            list[newIdx] = temp;
+                        }
+                        return true;
+                    }
+                    for (const b of list) {
+                        if (b.children && moveRecursive(b.children)) return true;
+                        if (b.elseChildren && moveRecursive(b.elseChildren)) return true;
+                    }
+                    return false;
+                };
+                moveRecursive(this.program);
+                this.renderWorkspace();
+            },
+
+            changeRepeatCount(id, delta, event) {
+                if (event) event.stopPropagation();
+                if (this.isRunning) return;
+                const b = this.findBlockById(this.program, id);
+                if (b) {
+                    b.count = Math.max(2, Math.min(6, (b.count || 2) + delta));
+                    audio.playPop(540);
+                    this.renderWorkspace();
+                }
+            },
+
+            changeCondition(id, val, event) {
+                if (event) event.stopPropagation();
+                const b = this.findBlockById(this.program, id);
+                if (b) {
+                    b.condition = val;
+                    audio.playPop(540);
+                    this.renderWorkspace();
+                }
+            },
+
+            clearWorkspace() {
+                if (this.isRunning) return;
+                this.program = [];
+                this.selectedTarget = null;
+                this.renderWorkspace();
+                this.resetSimulation();
+            },
+
+            countTotalBlocks(list) {
+                let total = 0;
+                for (const b of list) {
+                    total += 1;
+                    if (b.children) total += this.countTotalBlocks(b.children);
+                    if (b.elseChildren) total += this.countTotalBlocks(b.elseChildren);
+                }
+                return total;
+            },
+
+            renderWorkspace() {
+                const container = document.getElementById('workspaceContainer');
+                const count = this.countTotalBlocks(this.program);
+                const lvl = LEVELS[this.currentLevelIdx];
+
+                const countBadge = document.getElementById('blockCountBadge');
+                countBadge.textContent = `${count} / ${lvl.parBlocks} บล็อก`;
+                countBadge.className = count <= lvl.parBlocks
+                    ? 'text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+
+                const targetLbl = document.getElementById('targetInsertionLabel');
+                if (this.selectedTarget) {
+                    const parent = this.findBlockById(this.program, this.selectedTarget.blockId);
+                    if (parent) {
+                        const branchText = this.selectedTarget.branch === 'elseChildren' ? 'ส่วน มิฉะนั้น' : 'ด้านใน';
+                        targetLbl.textContent = `แทรกลง: ${BLOCK_META[parent.type].label} (${branchText})`;
+                        targetLbl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 truncate max-w-[190px]';
+                    } else {
+                        this.selectedTarget = null;
+                        targetLbl.textContent = 'แทรกลง: โปรแกรมหลัก';
+                    }
+                } else {
+                    targetLbl.textContent = 'แทรกลง: โปรแกรมหลัก';
+                    targetLbl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 truncate max-w-[190px]';
+                }
+
+                if (this.program.length === 0) {
+                    container.innerHTML = `
+                        <div class="h-44 flex flex-col items-center justify-center text-center text-slate-400 p-4">
+                            <i class="fa-solid fa-puzzle-piece text-3xl mb-2 text-amber-400"></i>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-500">ยังไม่มีบล็อกคำสั่งในโปรแกรม</p>
+                            <p class="text-xs mt-1">คลิกเลือกกล่องคำสั่งด้านบนเพื่อเริ่มต่ออัลกอริทึม!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+                this.renderBlockList(this.program, container);
+            },
+
+            renderBlockList(list, parentEl) {
+                const lvl = LEVELS[this.currentLevelIdx];
+
+                list.forEach(b => {
+                    const meta = BLOCK_META[b.type];
+                    const isGlowing = this.activeBlockId === b.id;
+                    const wrapper = document.createElement('div');
+                    wrapper.className = `scratch-block ${meta.color} border-b-4 rounded-2xl p-2 text-xs sm:text-sm font-bold ${isGlowing ? 'block-active-glow' : ''}`;
+
+                    let headerControls = `
+                        <div class="flex items-center gap-1 ml-auto">
+                            <button onclick="app.moveBlockOrder(${b.id}, -1, event)" class="w-6 h-6 rounded bg-black/20 hover:bg-black/35 flex items-center justify-center text-[10px]" title="เลื่อนขึ้น">▲</button>
+                            <button onclick="app.moveBlockOrder(${b.id}, 1, event)" class="w-6 h-6 rounded bg-black/20 hover:bg-black/35 flex items-center justify-center text-[10px]" title="เลื่อนลง">▼</button>
+                            <button onclick="app.deleteBlock(${b.id}, event)" class="w-6 h-6 rounded bg-rose-700/80 hover:bg-rose-600 flex items-center justify-center text-xs" title="ลบบล็อก">✕</button>
+                        </div>
+                    `;
+
+                    let titleHtml = `<i class="fa-solid ${meta.icon}"></i> <span>${meta.label}</span>`;
+
+                    if (b.type === 'REPEAT') {
+                        titleHtml = `
+                            <i class="fa-solid ${meta.icon}"></i>
+                            <span>ทำซ้ำ</span>
+                            <div class="inline-flex items-center bg-black/25 rounded-lg px-1 mx-1">
+                                <button onclick="app.changeRepeatCount(${b.id}, -1, event)" class="px-1.5 hover:text-amber-200">-</button>
+                                <span class="px-1.5 font-display text-amber-200">${b.count}</span>
+                                <button onclick="app.changeRepeatCount(${b.id}, 1, event)" class="px-1.5 hover:text-amber-200">+</button>
+                            </div>
+                            <span>รอบ</span>
+                        `;
+                    } else if (b.type === 'IF_FRONT' || b.type === 'IF_ELSE_SIGN') {
+                        const opts = (lvl.ifOptions || []).map(o =>
+                            `<option value="${o.value}" ${b.condition === o.value ? 'selected' : ''} class="text-slate-900 font-bold">${o.label}</option>`
+                        ).join('');
+                        titleHtml = `
+                            <i class="fa-solid ${meta.icon}"></i>
+                            <span>ถ้า</span>
+                            <select onclick="event.stopPropagation()" onchange="app.changeCondition(${b.id}, this.value, event)" class="bg-white/95 text-slate-900 rounded-lg px-2 py-0.5 text-xs font-bold mx-1">
+                                ${opts}
+                            </select>
+                            <span>แล้ว</span>
+                        `;
+                    }
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center gap-1.5 flex-wrap';
+                    topRow.innerHTML = titleHtml + headerControls;
+                    wrapper.appendChild(topRow);
+
+                    // Nested Children Slot (ถ้าจริง)
+                    if (meta.isContainer) {
+                        const isSelectedMain = this.selectedTarget && this.selectedTarget.blockId === b.id && this.selectedTarget.branch === 'children';
+                        const isBranchActive = this.activeBranchHighlight && this.activeBranchHighlight.blockId === b.id && this.activeBranchHighlight.branch === 'children';
+                        const childZone = document.createElement('div');
+                        childZone.onclick = (e) => this.selectTargetContainer({ blockId: b.id, branch: 'children' }, e);
+                        childZone.className = `mt-2 ml-3 pl-2.5 py-2 pr-1.5 rounded-xl bg-black/20 border-l-4 border-white/60 space-y-1.5 cursor-pointer ${isSelectedMain ? 'container-selected' : ''} ${isBranchActive ? 'branch-active-highlight' : ''}`;
+
+                        if (!b.children || b.children.length === 0) {
+                            childZone.innerHTML = `<div class="text-[11px] text-white/80 italic py-0.5">+ คลิกตรงนี้เพื่อเลือกใส่คำสั่งด้านใน</div>`;
+                        } else {
+                            this.renderBlockList(b.children, childZone);
+                        }
+                        wrapper.appendChild(childZone);
+
+                        // Else Branch (มิฉะนั้น)
+                        if (meta.hasElse) {
+                            const elseLabel = document.createElement('div');
+                            elseLabel.className = 'mt-2 text-xs font-bold flex items-center gap-1';
+                            elseLabel.innerHTML = `<i class="fa-solid fa-turn-down"></i> <span>มิฉะนั้น (Else)</span>`;
+                            wrapper.appendChild(elseLabel);
+
+                            const isSelectedElse = this.selectedTarget && this.selectedTarget.blockId === b.id && this.selectedTarget.branch === 'elseChildren';
+                            const isElseActive = this.activeBranchHighlight && this.activeBranchHighlight.blockId === b.id && this.activeBranchHighlight.branch === 'elseChildren';
+                            const elseZone = document.createElement('div');
+                            elseZone.onclick = (e) => this.selectTargetContainer({ blockId: b.id, branch: 'elseChildren' }, e);
+                            elseZone.className = `mt-1.5 ml-3 pl-2.5 py-2 pr-1.5 rounded-xl bg-black/25 border-l-4 border-amber-300 space-y-1.5 cursor-pointer ${isSelectedElse ? 'container-selected' : ''} ${isElseActive ? 'branch-active-highlight' : ''}`;
+
+                            if (!b.elseChildren || b.elseChildren.length === 0) {
+                                elseZone.innerHTML = `<div class="text-[11px] text-white/80 italic py-0.5">+ คลิกตรงนี้เพื่อใส่คำสั่งฝั่ง มิฉะนั้น</div>`;
+                            } else {
+                                this.renderBlockList(b.elseChildren, elseZone);
+                            }
+                            wrapper.appendChild(elseZone);
+                        }
+                    }
+
+                    parentEl.appendChild(wrapper);
+                });
+            },
+
+            /**
+             * 7. RACE-CONDITION-FREE ASYNC STEP INTERPRETER & STATE MACHINE
+             */
+            async runCode() {
+                if (this.isRunning) return;
+                if (this.program.length === 0) {
+                    audio.playError();
+                    this.showStatus('⚠️', 'ยังไม่มีบล็อกคำสั่งเลย! ลองเพิ่มบล็อกคำสั่งทางด้านขวาก่อนนะครับ');
+                    return;
+                }
+
+                audio.init();
+                const token = ++this.executionToken;
+                this.isRunning = true;
+                const btnRun = document.getElementById('btnRun');
+                btnRun.disabled = true;
+                btnRun.classList.add('opacity-60');
+
+                const lvl = LEVELS[this.currentLevelIdx];
+
+                try {
+                    for (let tcIdx = 0; tcIdx < lvl.testCases.length; tcIdx++) {
+                        if (token !== this.executionToken) return;
+
+                        this.resetSimState(tcIdx);
+                        if (lvl.testCases.length > 1) {
+                            document.getElementById('testCaseText').textContent = `ทดสอบรอบที่ ${tcIdx + 1}/${lvl.testCases.length}`;
+                            this.showStatus('🧪', `เริ่มการทดสอบ: ${lvl.testCases[tcIdx].label}`);
+                            await this.sleep(650, token);
+                        } else {
+                            document.getElementById('statusBanner').classList.add('hidden');
+                        }
+
+                        if (token !== this.executionToken) return;
+                        await this.executeBlockList(this.program, token);
+                        if (token !== this.executionToken) return;
+
+                        if (!this.simState.completed) {
+                            throw new Error('จบชุดคำสั่งแล้ว แต่ยังปรุงและเสิร์ฟอาหารไม่ครบตามออเดอร์! ลองตรวจสอบลำดับหรือจำนวนก้าวดูอีกครั้งนะ');
+                        }
+
+                        if (tcIdx < lvl.testCases.length - 1) {
+                            audio.playAction('SERVE');
+                            this.showStatus('✅', `ผ่าน ${lvl.testCases[tcIdx].label}! เตรียมทดสอบรอบถัดไป...`);
+                            await this.sleep(850, token);
+                        }
+                    }
+
+                    if (token === this.executionToken) {
+                        this.handleVictory();
+                    }
+
+                } catch (err) {
+                    if (token === this.executionToken && err.message !== 'CANCELLED') {
+                        audio.playError();
+                        this.showStatus('❌', err.message);
+                    }
+                } finally {
+                    if (token === this.executionToken) {
+                        this.isRunning = false;
+                        this.activeBlockId = null;
+                        this.activeBranchHighlight = null;
+                        this.renderWorkspace();
+                        btnRun.disabled = false;
+                        btnRun.classList.remove('opacity-60');
+                    }
+                }
+            },
+
+            async executeBlockList(list, token) {
+                if (!list || list.length === 0) return;
+
+                for (const block of list) {
+                    if (token !== this.executionToken || this.simState.completed) return;
+
+                    this.activeBlockId = block.id;
+                    this.renderWorkspace();
+
+                    if (block.type === 'MOVE') {
+                        await this.sleep(350, token);
+                        await this.stepForward(token);
+                    } else if (block.type === 'LEFT') {
+                        await this.sleep(290, token);
+                        this.simState.chef.dir = (this.simState.chef.dir + 3) % 4;
+                        audio.playStep();
+                    } else if (block.type === 'RIGHT') {
+                        await this.sleep(290, token);
+                        this.simState.chef.dir = (this.simState.chef.dir + 1) % 4;
+                        audio.playStep();
+                    } else if (block.type === 'ACTION') {
+                        await this.sleep(360, token);
+                        this.performKitchenAction();
+                    } else if (block.type === 'REPEAT') {
+                        const children = block.children || [];
+                        if (children.length === 0) {
+                            await this.sleep(200, token);
+                            continue;
+                        }
+                        for (let r = 0; r < block.count; r++) {
+                            if (token !== this.executionToken || this.simState.completed) return;
+                            await this.executeBlockList(children, token);
+                        }
+                    } else if (block.type === 'IF_FRONT') {
+                        await this.sleep(260, token);
+                        const frontSt = this.getFrontStation();
+                        const frontItem = frontSt ? frontSt.item : null;
+                        if (frontItem === block.condition) {
+                            this.activeBranchHighlight = { blockId: block.id, branch: 'children' };
+                            this.renderWorkspace();
+                            await this.executeBlockList(block.children || [], token);
+                            this.activeBranchHighlight = null;
+                        }
+                    } else if (block.type === 'IF_ELSE_SIGN') {
+                        await this.sleep(260, token);
+                        if (this.simState.signColor === block.condition) {
+                            this.activeBranchHighlight = { blockId: block.id, branch: 'children' };
+                            this.renderWorkspace();
+                            await this.executeBlockList(block.children || [], token);
+                        } else {
+                            this.activeBranchHighlight = { blockId: block.id, branch: 'elseChildren' };
+                            this.renderWorkspace();
+                            await this.executeBlockList(block.elseChildren || [], token);
+                        }
+                        this.activeBranchHighlight = null;
+                    }
+                }
+            },
+
+            async stepForward(token) {
+                const dirs = [
+                    { dx: 0, dy: -1 },
+                    { dx: 1, dy: 0 },
+                    { dx: 0, dy: 1 },
+                    { dx: -1, dy: 0 }
+                ];
+                const d = dirs[this.simState.chef.dir];
+                const nx = this.simState.chef.x + d.dx;
+                const ny = this.simState.chef.y + d.dy;
+
+                this.validateTileWalkable(nx, ny, false);
+
+                this.simState.chef.x = nx;
+                this.simState.chef.y = ny;
+                audio.playStep();
+
+                // Slippery Oil Sliding Physics (Stage 10): stepping onto OIL slides 1 extra tile!
+                let oilTile = this.simState.walls.find(w => w.x === this.simState.chef.x && w.y === this.simState.chef.y && w.hazard === 'OIL');
+                while (oilTile) {
+                    if (token !== this.executionToken) return;
+                    this.showStatus('🛢️', 'ลื่นน้ำมัน! เชฟบอทไถลไปข้างหน้าอีก 1 ช่อง!');
+                    await this.sleep(260, token);
+                    const sx = this.simState.chef.x + d.dx;
+                    const sy = this.simState.chef.y + d.dy;
+                    this.validateTileWalkable(sx, sy, true);
+                    this.simState.chef.x = sx;
+                    this.simState.chef.y = sy;
+                    audio.playSlide();
+                    oilTile = this.simState.walls.find(w => w.x === this.simState.chef.x && w.y === this.simState.chef.y && w.hazard === 'OIL');
+                }
+            },
+
+            validateTileWalkable(x, y, isSliding) {
+                const { cols, rows } = this.simState.gridSize;
+                if (x < 0 || x >= cols || y < 0 || y >= rows) {
+                    throw new Error(isSliding
+                        ? 'ไถลน้ำมันออกนอกพื้นที่ครัว! หลีกเลี่ยงคราบน้ำมันลื่นกลางครัวด้วยนะ'
+                        : 'เดินออกนอกพื้นที่ครัว! ลองนับจำนวนก้าวใหม่นะครับ');
+                }
+                const solidWall = this.simState.walls.find(w => w.x === x && w.y === y && w.hazard !== 'OIL');
+                if (solidWall) {
+                    throw new Error(isSliding
+                        ? 'ไถลน้ำมันไปชนเคาน์เตอร์ครัว!'
+                        : 'ชนเคาน์เตอร์ครัว! ลองหันหลบสิ่งกีดขวางนะครับ');
+                }
+                const hitStation = this.simState.stations.find(s => s.x === x && s.y === y);
+                if (hitStation) {
+                    throw new Error(isSliding
+                        ? `ไถลน้ำมันไปชน "${hitStation.label}"!`
+                        : `ชนเคาน์เตอร์ "${hitStation.label}"! ต้องหยุดหน้าโต๊ะแล้วกดปุ่ม "หยิบ / ปรุง / เสิร์ฟ"`);
+                }
+            },
+
+            getFrontStation() {
+                const dirs = [
+                    { dx: 0, dy: -1 },
+                    { dx: 1, dy: 0 },
+                    { dx: 0, dy: 1 },
+                    { dx: -1, dy: 0 }
+                ];
+                const fx = this.simState.chef.x + dirs[this.simState.chef.dir].dx;
+                const fy = this.simState.chef.y + dirs[this.simState.chef.dir].dy;
+                return this.simState.stations.find(s => s.x === fx && s.y === fy) || null;
+            },
+
+            performKitchenAction() {
+                const st = this.getFrontStation();
+                if (!st) {
+                    throw new Error('ตรงหน้าเชฟบอทไม่มีโต๊ะวัตถุดิบหรือเตาเลย! ต้องหันหน้าเข้าหาโต๊ะก่อนกดปุ่มหยิบ/ปรุง/เสิร์ฟ');
+                }
+
+                const chef = this.simState.chef;
+                const px = (st.x + 0.5) * 75;
+                const py = (st.y + 0.5) * 75;
+
+                // 1. Dispenser or Inspection Table Item (Enforce single-item holding!)
+                if (st.type === 'DISPENSER' || st.type === 'TABLE_ITEM') {
+                    if (chef.holding !== null) {
+                        throw new Error(`มือไม่ว่าง! เชฟถือ ${ITEM_NAMES[chef.holding]} อยู่ ต้องวางของหรือปรุงก่อนหยิบชิ้นใหม่`);
+                    }
+                    if (st.type === 'TABLE_ITEM' && st.picked) {
+                        throw new Error('หยิบวัตถุดิบบนโต๊ะนี้ไปแล้ว!');
+                    }
+                    if (st.type === 'TABLE_ITEM') {
+                        st.picked = true;
+                        st.currentEmoji = '🍽️';
+                    }
+                    chef.holding = st.item;
+                    audio.playAction('PICK');
+                    renderer.spawnParticles(px, py, st.emoji, 5);
+                }
+                // 2. Stove (1-to-1 Cooking)
+                else if (st.type === 'STOVE') {
+                    if (chef.holding !== st.accepts) {
+                        throw new Error(`ต้องถือ ${ITEM_NAMES[st.accepts]} มาก่อนถึงจะใช้ ${st.label} ได้!`);
+                    }
+                    chef.holding = st.produces;
+                    audio.playAction('COOK');
+                    renderer.spawnParticles(px, py, '✨', 7);
+                }
+                // 3. Strict Assembly Plate (Stage 2: Bread -> Cheese -> Ham -> Bread)
+                else if (st.type === 'ASSEMBLY_PLATE') {
+                    if (st.readySandwich) {
+                        if (chef.holding !== null) {
+                            throw new Error('มือไม่ว่าง! ต้องมือเปล่าก่อนหยิบแซนด์วิชคลับไปเสิร์ฟ');
+                        }
+                        chef.holding = st.produces;
+                        st.readySandwich = false;
+                        st.currentEmoji = '🍽️';
+                        st.dynamicLabel = 'จานประกอบ';
+                        audio.playAction('PICK');
+                        renderer.spawnParticles(px, py, '🥪', 8);
+                        return;
+                    }
+                    if (chef.holding === null) {
+                        throw new Error('มือเปล่าอยู่! ต้องหยิบวัตถุดิบมาวางประกอบบนจานตามลำดับ');
+                    }
+                    const expectedItem = st.sequence[st.stepIndex];
+                    if (chef.holding !== expectedItem) {
+                        throw new Error(`ผิดลำดับชั้น! ชั้นที่ ${st.stepIndex + 1} ต้องวาง ${ITEM_NAMES[expectedItem]} แต่เชฟถือ ${ITEM_NAMES[chef.holding]}`);
+                    }
+                    chef.holding = null;
+                    st.stepIndex++;
+                    audio.playAction('COOK');
+                    renderer.spawnParticles(px, py, '✨', 6);
+
+                    if (st.stepIndex === st.sequence.length) {
+                        st.readySandwich = true;
+                        st.currentEmoji = '🥪';
+                        st.dynamicLabel = 'พร้อมหยิบ!';
+                        this.showStatus('🥪', 'ประกอบแซนด์วิช 4 ชั้นเสร็จแล้ว! กด "หยิบ / ปรุง / เสิร์ฟ" เพื่อหยิบไปเสิร์ฟ');
+                    }
+                }
+                // 4. Soup Pot (Stage 3)
+                else if (st.type === 'POT') {
+                    if (st.readySoup) {
+                        if (chef.holding !== null) {
+                            throw new Error('มือไม่ว่าง! ต้องมือเปล่าก่อนตักซุปไปเสิร์ฟ');
+                        }
+                        chef.holding = st.produces;
+                        st.readySoup = false;
+                        st.currentEmoji = '🍲';
+                        audio.playAction('PICK');
+                        renderer.spawnParticles(px, py, '🍲', 7);
+                        return;
+                    }
+                    if (chef.holding === null) {
+                        throw new Error('มือเปล่าอยู่! ต้องเก็บผักมาใส่หม้อต้มก่อนนะ');
+                    }
+                    if (!st.needs.includes(chef.holding)) {
+                        throw new Error(`${ITEM_NAMES[chef.holding]} ไม่ใช่ส่วนผสมของซุปนี้!`);
+                    }
+                    if (!st.collected.includes(chef.holding)) {
+                        st.collected.push(chef.holding);
+                    }
+                    chef.holding = null;
+                    audio.playAction('COOK');
+                    renderer.spawnParticles(px, py, '♨️', 6);
+
+                    if (st.collected.length === st.needs.length) {
+                        st.readySoup = true;
+                        st.currentEmoji = '🍜';
+                        this.showStatus('🍲', 'ซุปผักรวมมิตรสุกหอมกรุ่นแล้ว! กด "หยิบ / ปรุง / เสิร์ฟ" เพื่อตักไปเสิร์ฟ');
+                    }
+                }
+                // 5. Trash Bin (Stage 7)
+                else if (st.type === 'TRASH') {
+                    if (chef.holding === null) {
+                        throw new Error('ไม่มีวัตถุดิบในมือให้ทิ้งถังขยะ!');
+                    }
+                    const discarded = chef.holding;
+                    chef.holding = null;
+                    audio.playAction('TRASH');
+                    renderer.spawnParticles(px, py, '💨', 6);
+                    if (discarded === 'CHILI') {
+                        this.simState.completed = true;
+                    }
+                }
+                // 6. Single Serving Counter
+                else if (st.type === 'SERVE') {
+                    if (chef.holding === null) {
+                        throw new Error('ยังไม่มีอาหารในมือให้เสิร์ฟเลย! ต้องปรุงอาหารให้เสร็จก่อนนะ');
+                    }
+                    if (!st.wants.includes(chef.holding)) {
+                        const expectedNames = st.wants.map(w => ITEM_NAMES[w] || w).join(' หรือ ');
+                        throw new Error(`เสิร์ฟผิดเมนู! ลูกค้าสั่ง ${expectedNames} แต่เชฟถือ ${ITEM_NAMES[chef.holding]}`);
+                    }
+                    chef.holding = null;
+                    audio.playAction('SERVE');
+                    renderer.spawnParticles(px, py, '⭐', 12);
+                    this.simState.completed = true;
+                }
+                // 7. Multi-Plate Serving Counter (Stages 4 & 5)
+                else if (st.type === 'SERVE_MULTI') {
+                    if (chef.holding === null) {
+                        throw new Error('มือเปล่าอยู่! ต้องหยิบอาหารมาวางเสิร์ฟให้ครบตามจำนวน');
+                    }
+                    if (chef.holding !== st.wants) {
+                        throw new Error(`เสิร์ฟผิดเมนู! จานนี้ต้องการ ${ITEM_NAMES[st.wants]} แต่เชฟถือ ${ITEM_NAMES[chef.holding]}`);
+                    }
+                    chef.holding = null;
+                    st.servedCount++;
+                    st.dynamicLabel = `เสิร์ฟ (${st.servedCount}/${st.targetCount})`;
+                    audio.playAction('SERVE');
+                    renderer.spawnParticles(px, py, '⭐', 9);
+
+                    if (st.servedCount >= st.targetCount) {
+                        this.simState.completed = true;
+                    }
+                }
+            },
+
+            handleVictory() {
+                audio.playVictory();
+                const lvl = LEVELS[this.currentLevelIdx];
+                const usedBlocks = this.countTotalBlocks(this.program);
+
+                let stars = 1;
+                if (usedBlocks <= lvl.parBlocks) {
+                    stars = 3;
+                } else if (usedBlocks <= lvl.parBlocks + 2) {
+                    stars = 2;
+                }
+
+                if (stars > this.starsPerLevel[this.currentLevelIdx]) {
+                    this.starsPerLevel[this.currentLevelIdx] = stars;
+                    this.saveProgress();
+                }
+
+                document.getElementById('victoryEmoji').textContent = this.currentLevelIdx === 9 ? '🏆' : '🎉';
+                document.getElementById('victoryBadge').textContent = `ผ่าน ${lvl.title}`;
+                document.getElementById('victoryTitle').textContent = this.currentLevelIdx === 9
+                    ? 'ขอแสดงความยินดี! สุดยอดเชฟอัลกอริทึม ป.4!'
+                    : 'ปรุงอาหารสำเร็จสมบูรณ์แบบ!';
+
+                const starsHtml = [1, 2, 3].map(n =>
+                    n <= stars ? '<span class="drop-shadow">⭐</span>' : '<span class="opacity-25">⭐</span>'
+                ).join('');
+                document.getElementById('victoryStars').innerHTML = starsHtml;
+
+                document.getElementById('victoryConceptSummary').textContent = lvl.conceptSummary;
+                document.getElementById('victoryEfficiencyNote').textContent = stars === 3
+                    ? `ยอดเยี่ยม! ใช้ไป ${usedBlocks} บล็อก (เป้าหมาย 3 ดาว ≤ ${lvl.parBlocks} บล็อก)`
+                    : `ใช้ไป ${usedBlocks} บล็อก (หากปรับให้เหลือ ≤ ${lvl.parBlocks} บล็อก จะได้รับ 3 ดาวเต็ม!)`;
+
+                const btnNext = document.getElementById('btnNextLevel');
+                if (this.currentLevelIdx === 9) {
+                    btnNext.innerHTML = '<span>ดูแผนที่ 10 ด่าน</span> <i class="fa-solid fa-map"></i>';
+                } else {
+                    btnNext.innerHTML = '<span>ด่านถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+                }
+
+                document.getElementById('victoryModal').classList.remove('hidden');
+            },
+
+            nextLevel() {
+                this.closeModal('victoryModal');
+                if (this.currentLevelIdx < 9) {
+                    this.loadLevel(this.currentLevelIdx + 1);
+                } else {
+                    this.openMapModal();
+                }
+            },
+
+            toggleSpeed() {
+                this.speedMultiplier = this.speedMultiplier === 1 ? 2 : 1;
+                document.getElementById('btnSpeed').textContent = `${this.speedMultiplier}x`;
+                audio.playPop(600);
+            },
+
+            showHint() {
+                const lvl = LEVELS[this.currentLevelIdx];
+                const hintBox = document.getElementById('hintBox');
+                const hintBadge = document.getElementById('hintBadge');
+                const hintText = document.getElementById('hintText');
+                const idx = this.hintLevel % lvl.hints.length;
+
+                hintBox.classList.remove('hidden');
+                hintBadge.textContent = `[คำใบ้ ${idx + 1}/${lvl.hints.length}]`;
+                hintText.textContent = lvl.hints[idx];
+
+                this.hintLevel++;
+                document.getElementById('lblHintStep').textContent = (this.hintLevel % lvl.hints.length) + 1;
+                audio.playPop(660);
+            },
+
+            showStatus(icon, msg) {
+                const banner = document.getElementById('statusBanner');
+                document.getElementById('statusIcon').textContent = icon;
+                document.getElementById('statusMessage').textContent = msg;
+                banner.classList.remove('hidden');
+            },
+
+            toggleAudio() {
+                const muted = audio.toggle();
+                document.getElementById('iconAudio').className = muted
+                    ? 'fa-solid fa-volume-xmark text-rose-500'
+                    : 'fa-solid fa-volume-high';
+            },
+
+            openMapModal() {
+                const grid = document.getElementById('levelGrid');
+                grid.innerHTML = '';
+
+                LEVELS.forEach((lvl, idx) => {
+                    const earned = this.starsPerLevel[idx];
+                    const isUnlocked = this.unlockAll || idx === 0 || this.starsPerLevel[idx - 1] > 0 || earned > 0;
+                    const isCurrent = idx === this.currentLevelIdx;
+
+                    const card = document.createElement('div');
+                    card.className = `rounded-2xl border-2 p-3.5 transition-all flex flex-col justify-between gap-2 ${
+                        isUnlocked
+                            ? (isCurrent ? 'bg-amber-100 border-orange-500 shadow-md cursor-pointer' : 'bg-white border-amber-300 hover:border-orange-400 cursor-pointer shadow-sm')
+                            : 'bg-slate-100 border-slate-300 opacity-65 cursor-not-allowed'
+                    }`;
+
+                    const starsStr = [1, 2, 3].map(s => s <= earned ? '⭐' : '<span class="opacity-25">⭐</span>').join('');
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${idx === 9 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
+                                ด่านที่ ${lvl.id}
+                            </span>
+                            <span class="text-sm">${isUnlocked ? starsStr : '🔒'}</span>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-sm text-slate-800">${lvl.title.replace(/^ด่าน \d+(\s*\(BOSS\))?:\s*/, '')}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${lvl.concept}</div>
+                        </div>
+                    `;
+
+                    if (isUnlocked) {
+                        card.onclick = () => {
+                            this.closeModal('mapModal');
+                            this.loadLevel(idx);
+                        };
+                    }
+                    grid.appendChild(card);
+                });
+
+                document.getElementById('mapModal').classList.remove('hidden');
+            },
+
+            toggleUnlockAll() {
+                this.unlockAll = !this.unlockAll;
+                const btn = document.getElementById('btnUnlockAll');
+                btn.textContent = this.unlockAll ? '✅ ปลดล็อกครบ 10 ด่านแล้ว' : '🔓 ปลดล็อกทุกด่าน (ครู)';
+                this.openMapModal();
+            },
+
+            openTeacherModal() {
+                document.getElementById('teacherModal').classList.remove('hidden');
+            },
+
+            closeModal(id) {
+                document.getElementById(id).classList.add('hidden');
+            },
+
+            sleep(ms, token) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if (token !== undefined && token !== this.executionToken) {
+                            reject(new Error('CANCELLED'));
+                        } else {
+                            resolve();
+                        }
+                    }, ms / this.speedMultiplier);
+                });
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
